@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리 학교 업무로 함께 해 보는 AI 연수 | 그로쌤</title>
+<meta name="description" content="원하는 내용을 적어 주시면 거기에 맞춰 준비하고 함께 실습하는 초등 교사 AI 연수.">
+<meta property="og:title" content="우리 학교 업무로 함께 해 보는 AI 연수">
+<meta property="og:description" content="원하는 내용을 적어 주시면 거기에 맞춰 준비하고 함께 실습합니다">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=IBM+Plex+Sans+KR:wght@400;600&family=Jua&display=swap" rel="stylesheet">
+<style>
+/* 색은 영상 속 인형 교실에서: 칠판, 칠판 나무틀, 분필 세 색, 시리즈 썸네일의 노랑 */
+:root{--ink:#1c2230;--soft:#565f70;--yellow:#ffd83d;--board:#2a593e;--wood:#b9692f;--chalk:#fbfaf3;--c1:#ffe27a;--c2:#a9dcff;--c3:#ffbcb3;--rule:#d5dae2}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:400 18px/1.7 "IBM Plex Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:break-word}
+h1,h2,h3{font-family:"Jua","Malgun Gothic",sans-serif;font-weight:400;line-height:1.2;margin:0;text-wrap:balance}
+h2{font-size:clamp(32px,4.4vw,50px)}
+p,ol,dl,dd{margin:0;padding:0}ol{list-style:none}img,video{display:block;width:100%;height:100%;object-fit:cover}
+.wrap{max-width:1160px;margin:0 auto;padding:0 28px}
+a:focus-visible{outline:4px solid var(--ink);outline-offset:4px}
+
+/* 첫 화면과 신청 칸은 같은 곰 선생님의 앞뒤 이야기 */
+.scene{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);background:var(--yellow)}
+.scene .say{padding:72px 40px 72px max(28px,calc(106% - 552px));align-self:center}
+.scene .pic{position:relative;min-height:min(78vh,680px);overflow:hidden}
+.scene .pic>*{position:absolute;inset:0}
+h1{font-size:clamp(42px,4.9vw,70px);line-height:1.12;letter-spacing:-.01em}
+.say p{margin-top:22px;max-width:26em}
+.go{display:flex;flex-wrap:wrap;gap:12px 26px;align-items:center;margin-top:32px}
+.btn{background:var(--ink);color:#fff;text-decoration:none;font-weight:600;padding:15px 28px;border-radius:999px}
+.btn:hover{background:#000}
+.pdf{color:inherit;font-weight:600;text-underline-offset:6px;text-decoration-thickness:2px}
+
+.sec{padding:96px 0}
+.sec>.wrap>h2{margin-bottom:36px}
+
+/* 이 페이지에서 가장 하고 싶은 말: 적어 주시면 맞춥니다 */
+.wish .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);gap:64px;align-items:center}
+.wish h2{font-size:clamp(33px,3.5vw,48px);line-height:1.22}
+.wish h2+p{margin-top:24px;max-width:27em;font-size:19px}
+.note{background:#fff linear-gradient(#b9cdea 2px,transparent 2px) 0 52px/100% 62px;box-shadow:0 18px 44px #1c223033;padding:22px 38px 40px;transform:rotate(1.3deg);border-top:14px solid #2147c9}
+.note p{font-weight:600;line-height:42px}
+.note ul{list-style:none;margin:0;padding:0;font:700 31px/62px "Gaegu","Malgun Gothic",sans-serif;letter-spacing:-.03em;color:#2147c9}
+.courses{padding-top:0}.courses h2{margin-bottom:10px!important}.mix{margin-bottom:32px;font-size:19px}
+
+/* 칠판 시간표: 줄은 교시, 칸은 과정 */
+.board{display:grid;grid-template-columns:76px repeat(3,minmax(0,1fr));grid-template-rows:auto repeat(6,minmax(66px,auto)) auto;background:var(--board);color:var(--chalk);border:16px solid var(--wood);border-radius:6px;padding:14px 0 26px}
+.hours{display:contents}
+.hours li{grid-column:1;display:grid;place-items:center;opacity:.78;font-size:16px}
+.course{display:grid;grid-row:1/-1;grid-template-rows:subgrid;border-left:2px dashed #ffffff4d;padding:0 22px}
+.course header{padding:16px 0 18px;color:var(--c)}
+.course h3{font-size:31px}
+.course header p{font-weight:600}
+.course ol{display:contents}
+.course li{display:flex;align-items:center;border-top:2px solid #ffffff2e;line-height:1.45;padding:10px 0}
+.course li span{display:none}
+/* 가지고 돌아가는 것: 자석으로 붙인 종이 */
+.take{position:relative;align-self:start;margin-top:26px;background:#fff;color:var(--ink);padding:30px 22px 20px;line-height:1.5;transform:rotate(var(--r));box-shadow:0 10px 18px #0000003d}
+.take:before{content:"";position:absolute;left:50%;top:-13px;width:28px;height:28px;margin-left:-14px;border-radius:50%;background:var(--c);box-shadow:0 3px 5px #00000059,inset -3px -4px 6px #0000002e}
+.take b{display:block;font:400 22px/1.3 "Jua","Malgun Gothic",sans-serif}
+.a{--c:var(--c1);--r:-1.6deg;grid-column:2}.b{--c:var(--c2);--r:1.2deg;grid-column:3}.c{--c:var(--c3);--r:-.8deg;grid-column:4}
+.a .take{grid-row:4/-1}.b .take{grid-row:5/-1}.c .take{grid-row:8}
+.more{margin-top:22px;color:var(--soft)}
+
+.how{padding-top:0}
+.how li{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:56px;align-items:center}
+.how li+li{margin-top:44px}
+.how li:nth-child(2) .shot{order:2}
+.shot{aspect-ratio:16/9;overflow:hidden;border-radius:6px}
+.how h3{font-size:clamp(26px,2.9vw,35px);line-height:1.3}
+.how p{margin-top:14px;max-width:27em}
+
+.ready{padding-top:0}
+.ready .wrap{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1.6fr);gap:0 40px}
+dl{display:grid;grid-template-columns:6.5em 1fr}
+dt,dd{padding:17px 0;border-bottom:1px solid var(--rule)}
+dt:first-of-type,dt:first-of-type+dd{padding-top:8px}
+dt{font-weight:600}
+
+.mail{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;font-size:clamp(23px,2.1vw,29px);font-weight:600}
+.mail a{color:inherit;text-underline-offset:7px;text-decoration-thickness:2px}
+.mail button{font:600 16px/1 "IBM Plex Sans KR","Malgun Gothic",sans-serif;color:var(--ink);background:#fff;border:0;border-radius:999px;padding:13px 20px;cursor:pointer}
+.mail button:hover{background:#fff6cf}.mail button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+footer{padding:32px 0 48px}footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 32px}
+.links{display:flex;flex-wrap:wrap;gap:6px 28px}.links a{color:inherit;font-weight:600;text-underline-offset:5px}
+
+@media screen and (max-width:860px){
+  body{font-size:17px}.wrap{padding:0 20px}
+  .scene{grid-template-columns:1fr}.scene .pic{min-height:0;aspect-ratio:16/10;order:-1}
+  .scene .say{padding:36px 20px 48px}
+  .sec{padding:64px 0}.courses,.how,.ready{padding-top:0}
+  .wish .wrap{grid-template-columns:1fr;gap:40px}.note{padding:18px 22px 34px;background:#fff}.note ul{font-size:27px;line-height:1.3}.note li{padding:10px 0;border-top:2px solid #b9cdea}
+  .board{display:block;border-width:11px;padding:6px 18px 30px}.hours{display:none}
+  .course{display:block;border-left:0;padding:0}
+  .course+.course{margin-top:38px;border-top:2px dashed #ffffff66;padding-top:14px}
+  .course li{gap:14px;padding:13px 0}.course li span{display:inline;flex:none;opacity:.78;font-size:16px}
+  .how li{grid-template-columns:1fr;gap:18px}.how li:nth-child(2) .shot{order:0}
+  .ready .wrap{display:block}dl{grid-template-columns:1fr}dt,dt:first-of-type{border:0;padding:14px 0 0}dd,dt:first-of-type+dd{padding:2px 0 14px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.scene video{display:none}}
+
+/* PDF 한 장 */
+@media print{
+  @page{size:A4;margin:0}
+  body{font-size:9.2pt;line-height:1.45;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .wrap{padding:0 12mm}.go,.scene video,.mail button{display:none}
+  .scene{grid-template-columns:1fr 1fr}.scene .say{padding:4mm 6mm 4mm 12mm}.scene .pic{min-height:0}
+  h1{font-size:25pt}h2{font-size:16pt}.say p{margin-top:2.5mm}
+  .sec,.courses,.how,.ready{padding:4.6mm 0 0}
+  .wish .wrap{grid-template-columns:1fr 1.08fr;gap:9mm}.wish h2{font-size:18pt}.wish h2+p{margin-top:2mm;font-size:9.4pt}.note{transform:none;box-shadow:none;border:.3mm solid #b9cdea;border-top:2mm solid #2147c9;background:#fff;padding:1.5mm 5mm 2mm}.note p{line-height:1.5}.note ul{font-size:12.5pt;line-height:1.4}
+  .courses h2{margin-bottom:.5mm!important}.mix{margin-bottom:2.5mm;font-size:9.4pt}.sec>.wrap>h2{margin-bottom:3mm}
+  .board{grid-template-columns:13mm repeat(3,1fr);grid-template-rows:auto repeat(6,minmax(6.6mm,auto)) auto;border-width:2mm;padding:0 0 3mm}
+  .hours li{font-size:8.5pt}.course{padding:0 3mm}.course li{font-size:8.6pt;letter-spacing:-.02em}.course header{padding:1.5mm 0}.course h3{font-size:14pt}.course li{padding:.6mm 0;line-height:1.3}
+  .take{margin-top:3.5mm;padding:3.4mm 3mm 2mm;font-size:8.6pt;box-shadow:none;border:.3mm solid #0003}.take:before{width:5mm;height:5mm;margin-left:-2.5mm;top:-2.5mm;box-shadow:none}.take b{font-size:11pt}
+  .more{display:none}
+  main{display:grid;grid-template-columns:1fr 1fr}main>section{grid-column:1/-1}main>.how{grid-column:1}main>.ready{grid-column:2}.how .wrap{padding-right:5mm}.ready .wrap{padding-left:5mm}
+  .how li{display:block}.shot{display:none}.how li+li{margin:2mm 0 0}.how h3{font-size:11pt}.how p{margin-top:.4mm;font-size:8.8pt}
+  .ready .wrap{display:block}.ready h2{margin-bottom:1mm}dl{grid-template-columns:18mm 1fr;font-size:8.8pt}dt,dd,dt:first-of-type,dt:first-of-type+dd{padding:1.3mm 0}
+  #apply{margin-top:5mm}#apply .say{padding:4mm 6mm 4mm 12mm}.mail{font-size:12pt}
+  footer{padding:2.5mm 0 0;font-size:8.8pt}
+}
+</style>
+</head>
+<body>
+<header class="scene">
+  <div class="say">
+    <h1>우리 학교 업무로 함께&nbsp;해&nbsp;보는 AI&nbsp;연수</h1>
+    <p>원하는 내용을 적어 주시면 거기에 맞춰 준비하고, 함께 실습합니다. 한글과 인터넷만 쓸 줄 아시면 됩니다.</p>
+    <div class="go"><a class="btn" href="#apply">원하는 내용 보내기</a><a class="pdf" href="guide.pdf" download="AI 연수 안내.pdf">안내 PDF 받기</a></div>
+  </div>
+  <div class="pic"><img src="assets/desk.jpg" alt="깨끗해진 책상 앞에 앉은 곰 선생님"><video src="assets/pile.mp4" autoplay muted playsinline aria-hidden="true"></video></div>
+</header>
+
+<main>
+<section class="sec wish"><div class="wrap">
+  <div>
+    <h2>원하는 내용을 적어&nbsp;주세요.<br>거기에 맞춰 준비합니다</h2>
+    <p>보내 주신 업무로 실습 자료를 미리 만들어 갑니다. 연수 날에는 듣기만 하지 않고, 그 업무를 직접 해 보고 결과물을 가지고 돌아갑니다.</p>
+  </div>
+  <div class="note">
+    <p>이렇게 적어 주시면 됩니다</p>
+    <ul><li>주간학습안내를 빨리 만들고 싶어요</li><li>계획서랑 안내장을 같이 만들고 싶어요</li><li>졸업영상 만드는 법을 배우고 싶어요</li><li>AI를 처음 써 보는 선생님이 많아요</li></ul>
+  </div>
+</div></section>
+
+<section class="sec courses"><div class="wrap">
+  <h2>기본 과정은 세 가지입니다</h2>
+  <p class="mix">그대로 하셔도 되고, 원하는 내용으로 바꾸거나 섞어도 됩니다.</p>
+  <div class="board">
+    <ol class="hours" aria-hidden="true">
+      <li style="grid-row:2">1교시</li><li style="grid-row:3">2교시</li><li style="grid-row:4">3교시</li><li style="grid-row:5">4교시</li><li style="grid-row:6">5교시</li><li style="grid-row:7">6교시</li>
+    </ol>
+    <article class="course a">
+      <header><h3>업무 하나 끝내기</h3><p>2시간</p></header>
+      <ol>
+        <li><span>1교시</span>넣기 전에 학생 정보 거르기</li>
+        <li><span>2교시</span>우리 학교 업무 하나를 AI와 완성하기</li>
+      </ol>
+      <p class="take"><b>가지고 돌아가는 것</b>주간학습안내나 가정통신문 하나</p>
+    </article>
+    <article class="course b">
+      <header><h3>계획서에서 안내장까지</h3><p>3시간</p></header>
+      <ol>
+        <li><span>1교시</span>학생 정보 거르고, 내 생각 한 줄 넓히기</li>
+        <li><span>2교시</span>계획서 초안 쓰고 원문과 맞춰 보기</li>
+        <li><span>3교시</span>안내장과 신청 설문 만들기</li>
+      </ol>
+      <p class="take"><b>가지고 돌아가는 것</b>계획서 초안, 안내장, 신청 설문</p>
+    </article>
+    <article class="course c">
+      <header><h3>한 단원을 시즌으로</h3><p>6시간, 3시간씩 두 번도 됩니다</p></header>
+      <ol>
+        <li><span>1교시</span>학생 정보 지키기와 AI에게 부탁하는 법</li>
+        <li><span>2교시</span>단원에서 꼭 배울 것 정하기</li>
+        <li><span>3교시</span>단원을 어떤 이야기로 바꿀지 고르기</li>
+        <li><span>4교시</span>시간마다 임무와 배울 것 짝짓기</li>
+        <li><span>5교시</span>첫 시간 활동지 만들기</li>
+        <li><span>6교시</span>학생 눈으로 해 보고 고치기</li>
+      </ol>
+      <p class="take"><b>가지고 돌아가는 것</b>단원 설계 한 장, 첫 시간 활동지</p>
+    </article>
+  </div>
+  <p class="more">15시간 과정이나 여기에 없는 주제도 적어 주시면 의논해서 준비합니다.</p>
+</div></section>
+
+<section class="sec how"><div class="wrap">
+  <h2>연수는 이렇게 합니다</h2>
+  <ol>
+    <li><div class="shot"><img src="assets/laptop.jpg" alt="" loading="lazy"></div><div><h3>사용법은 영상으로, 모인 시간에는 실습을 합니다</h3><p>기본 사용법은 유튜브에 무료로 있습니다. 연수에서는 우리 학교 업무를 직접 만들어 봅니다.</p></div></li>
+    <li><div class="shot"><img src="assets/stop.jpg" alt="" loading="lazy"></div><div><h3>학생 정보부터 지킵니다</h3><p>무엇을 넣으면 안 되는지 먼저 배우고, 연습은 가상 자료로 합니다. 나이스와 업무포털은 열지 않습니다.</p></div></li>
+    <li><div class="shot"><img src="assets/letter.jpg" alt="" loading="lazy"></div><div><h3>방향은 선생님이, 문장은 AI가 맡습니다</h3><p>날짜와 금액, 근거를 원문과 맞춰 보는 법까지 함께 합니다.</p></div></li>
+  </ol>
+</div></section>
+
+<section class="sec ready"><div class="wrap">
+  <h2>준비해 주실 것</h2>
+  <dl>
+    <dt>대상</dt><dd>초등학교, 교육지원청, 교사 모임. 한 번에 20명 안팎</dd>
+    <dt>장소</dt><dd>큰 화면과 인터넷이 되는 곳, 한 분에 윈도우 노트북 한 대</dd>
+    <dt>AI 요금</dt><dd>참가자마다 클로드 유료 요금제가 필요합니다. 준비가 어려우면 시연과 모둠 실습으로 바꿔 진행합니다.</dd>
+    <dt>미리 확인</dt><dd>학교 노트북에 프로그램을 설치할 수 있는지, 외부 AI 사용에 관한 학교와 교육청 지침</dd>
+  </dl>
+</div></section>
+
+<section class="scene" id="apply">
+  <div class="say">
+    <h2>원하는 내용을 보내 주세요</h2>
+    <p>배우고 싶은 것이나 덜고 싶은 업무, 희망 날짜와 시간, 인원을 적어 주시면 됩니다. 한 줄이어도 괜찮습니다.</p>
+    <p class="mail"><a href="mailto:thebestkjg@naver.com?subject=AI%20%EC%97%B0%EC%88%98%20%EC%8B%A0%EC%B2%AD&amp;body=%EC%9B%90%ED%95%98%EB%8A%94%20%EB%82%B4%EC%9A%A9%3A%0D%0A%0D%0A%ED%9D%AC%EB%A7%9D%20%EB%82%A0%EC%A7%9C%EC%99%80%20%EC%8B%9C%EA%B0%84%3A%0D%0A%0D%0A%EC%9D%B8%EC%9B%90%3A%0D%0A%0D%0A%ED%95%99%EA%B5%90%EB%82%98%20%EB%AA%A8%EC%9E%84%20%EC%9D%B4%EB%A6%84%3A%0D%0A">thebestkjg@naver.com</a><button type="button" id="copy">주소 복사</button></p>
+    <p>일정은 방학, 주말, 평일 늦은 오후에 맞춥니다. 강사료는 기관 기준을 따릅니다.</p>
+  </div>
+  <div class="pic"><img src="assets/coffee.jpg" alt="커피 잔을 앞에 두고 손을 흔드는 곰 선생님" loading="lazy"></div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <p>강사 그로쌤, 초등교사. 교사 업무 경감 프로젝트 영상을 만듭니다.</p>
+  <p class="links"><a href="https://www.youtube.com/@growthSSAM">유튜브 @growthSSAM</a><a href="https://www.instagram.com/growthssam/">인스타그램 @growthssam</a></p>
+</div></footer>
+<script>
+const b=document.getElementById("copy");
+b.onclick=async()=>{const a=b.previousElementSibling;try{await navigator.clipboard.writeText(a.textContent);b.textContent="복사했습니다"}catch{getSelection().selectAllChildren(a);b.textContent="Ctrl+C를 누르세요"}};
+</script>
+</body>
+</html>
