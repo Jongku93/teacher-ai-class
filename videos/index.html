@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>교사 업무 경감 프로젝트 영상 순서 | 그로쌤</title>
-<meta name="description" content="AI가 처음인 초등 선생님이 1편부터 차례로 따라 하는 영상 15편과 1편 글 안내.">
+<meta name="description" content="AI가 처음인 초등 선생님이 1편부터 차례로 따라 하는 영상 15편과 1편을 처음부터 끝까지 따라 하는 쉬운 글 안내.">
 <meta property="og:title" content="교사 업무 경감 프로젝트, 1편부터 차례로">
 <meta property="og:description" content="AI가 처음인 초등 선생님이 따라 하는 영상 15편">
 <meta property="og:image" content="https://jongku93.github.io/teacher-ai-class/videos/ep01.jpg">
@@ -42,7 +42,7 @@ a:focus-visible{outline:4px solid var(--ink);outline-offset:4px}
 .paper p{margin:12px 0}.paper a{color:inherit;font-weight:600;text-underline-offset:5px}
 .paper ul{padding-left:1.2em;margin:10px 0}.paper ul li{margin:6px 0}
 .paper img{display:block;width:100%;height:auto;border:1px solid #1c223026;border-radius:6px;margin:16px 0}
-.paper nav ol{margin:24px 0 0;padding:0 0 0 1.6em;columns:2;column-gap:36px}.paper nav li{break-inside:avoid;padding:5px 0}
+.paper nav ol{margin:16px 0 0;padding:0 0 0 1.6em}.paper nav li{padding:5px 0}.paper nav li span{display:block;font-size:16px;opacity:.8}
 .say{display:flex;align-items:center;gap:14px;background:#fff;border:2px solid var(--board);border-radius:6px;padding:14px 14px 14px 18px;margin:14px 0;font-weight:600}
 .say span{flex:1;min-width:0}
 .paper button{font:600 16px/1 "IBM Plex Sans KR","Malgun Gothic",sans-serif;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:var(--board);color:#fff;cursor:pointer;white-space:nowrap}
@@ -51,9 +51,20 @@ a:focus-visible{outline:4px solid var(--ink);outline-offset:4px}
 .paper button.done{background:var(--ink)}
 .ok{color:var(--board);font-weight:600}
 dl{margin:14px 0}dt{font-weight:600;margin-top:14px}dd{margin:2px 0 0}
+.paper h3 .num{display:inline-block;margin-right:10px;padding:2px 12px 4px;background:var(--board);color:var(--chalk);border-radius:999px;font-size:21px;vertical-align:3px}
+.lead{font-size:19px}.clip{display:inline-block;font-size:15px;white-space:nowrap}
+.paper ol.do{list-style:none;padding:0;margin:18px 0;counter-reset:n}
+.paper ol.do>li{counter-increment:n;position:relative;padding-left:42px;margin:18px 0}
+.paper ol.do>li::before{content:counter(n);position:absolute;left:0;top:0;width:29px;height:29px;border-radius:50%;background:var(--yellow);font:600 16px/29px "IBM Plex Sans KR","Malgun Gothic",sans-serif;text-align:center}
+.paper .ok{background:#e6efdd;border-radius:6px;padding:14px 18px}
+.warn{background:#fff3c4;border-radius:6px;padding:14px 18px}
+.howto{background:#fff;border-radius:6px;padding:4px 20px 8px;margin:24px 0}.howto h4{margin-top:18px}
+details{margin:12px 0;border:2px solid #1c223026;border-radius:6px;padding:0 16px;background:#fff}
+summary{cursor:pointer;font-weight:600;padding:13px 0}details[open]{padding-bottom:8px}details .say{background:var(--chalk)}
+summary:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 .note{font-size:16px;margin-top:28px!important}
 .more{display:block;text-align:center;margin-top:14px;padding:12px;font-weight:600;color:inherit;text-underline-offset:5px}
-@media (max-width:520px){.say{display:block}.say span{display:block;margin-bottom:12px}.paper nav ol{columns:1}.paper{padding:28px 18px}}
+@media (max-width:520px){.say{display:block}.say span{display:block;margin-bottom:12px}.paper ol.do>li{padding-left:36px}.paper{padding:28px 18px}}
 </style>
 </head>
 <body>
@@ -70,141 +81,216 @@ dl{margin:14px 0}dt{font-weight:600;margin-top:14px}dd{margin:2px 0 0}
 
 <section class="paper" id="guide">
 <h2>1편을 글로 따라 하기</h2>
-<p>영상을 안 보셔도 이 글만으로 끝까지 할 수 있습니다. 흰 칸에 든 말은 클로드에게 그대로 보내는 부탁입니다. 복사해서 붙여 넣으세요.</p>
-<p class="pc">휴대폰으로 보고 계시면 이 주소를 내 카톡으로 보내 컴퓨터에서 여세요. <button type="button" id="link">이 글 주소 복사</button></p>
+<p>선생님, 늘 고생 많으십니다! 🌷 영상을 안 보셔도 이 글만 보고 끝까지 할 수 있게 적었어요. 다 따라 하면 우리 반 사진과 영상, 노래로 만든 <b>졸업영상 파일 하나</b>가 생깁니다.</p>
+<p>컴퓨터가 익숙하지 않아도 괜찮아요. 자르고 붙이는 편집은 하지 않고, 하고 싶은 것을 <b>말로 부탁</b>하면 됩니다. 한 단계씩, ‘이러면 성공’을 확인하고 넘어가세요.</p>
+<p class="pc">휴대폰으로 보고 계시면 이 주소를 내 카톡으로 보내 두고 컴퓨터에서 여세요. <button type="button" id="link">이 글 주소 복사</button></p>
+
+<div class="howto">
+<h4>흰 칸의 말은 이렇게 씁니다</h4>
+<ol class="do">
+<li>흰 칸 옆의 <b>복사</b> 단추를 누릅니다.</li>
+<li>클로드 앱 아래쪽의 긴 빈칸을 한 번 누릅니다.</li>
+<li>키보드의 <b>Ctrl</b>을 누른 채 <b>V</b>를 누르면 글이 붙습니다. 그리고 <b>Enter</b>.</li>
+</ol>
+<p>똑같이 쓰지 않아도 됩니다. 평소에 동료에게 부탁하듯 쓰셔도 알아듣습니다.</p>
+</div>
 
 <h3>준비물</h3>
 <ul>
-<li>윈도우 컴퓨터 한 대</li>
-<li>클로드 유료 요금제. 가장 낮은 ‘프로’면 됩니다. 2026년 12월 기준 한 달에 22달러쯤이고, 한 달만 쓰고 해지해도 됩니다.</li>
-<li>우리 반 사진과 짧은 영상. 정리는 안 하셔도 됩니다.</li>
-<li>노래 한 곡</li>
+<li><b>윈도우 컴퓨터 한 대.</b> 사진과 영상이 모두 이 컴퓨터 안에 모입니다.</li>
+<li><b>클로드 유료 요금제.</b> 가장 낮은 ‘프로’면 됩니다. 2026년 12월 기준 한 달에 22달러쯤이고, 한 달만 쓰고 해지해도 됩니다.</li>
+<li><b>우리 반 사진과 짧은 영상.</b> 고르거나 정리하지 않아도 됩니다. 고르는 일도 시킬 거예요.</li>
+<li><b>노래 한 곡.</b> 영상의 분위기를 정합니다.</li>
 </ul>
-<p>클로드 코드는 내 컴퓨터에서 직접 사진을 고르고 영상을 만들어 주는 인공지능입니다. 선생님은 느낌을 고르고, 사진을 넣고, 고칠 곳을 말하면 됩니다.</p>
+<p>오늘 쓰는 <b>클로드 코드</b>는 내 컴퓨터의 폴더를 보고 직접 일해 주는 인공지능입니다. 선생님이 할 일은 세 가지예요. <b>느낌 고르기, 사진 넣기, 고칠 곳 말하기.</b></p>
 
+<h3>열 단계 한눈에 보기</h3>
 <nav aria-label="열 단계 바로 가기"><ol>
-<li><a href="#s1">앱 설치</a></li><li><a href="#s2">빈 폴더 만들기</a></li><li><a href="#s3">사진 못 열게 막기</a></li><li><a href="#s4">영상 도구 설치</a></li><li><a href="#s5">재료 넣기</a></li>
-<li><a href="#s6">계획 세우기</a></li><li><a href="#s7">사진 고르기</a></li><li><a href="#s8">노래와 자막</a></li><li><a href="#s9">첫 장면과 이름</a></li><li><a href="#s10">고치고 뽑기</a></li>
+<li><a href="#s1">앱 설치</a><span>클로드를 컴퓨터에 깝니다</span></li>
+<li><a href="#s2">빈 폴더 만들기</a><span>일할 자리를 만듭니다</span></li>
+<li><a href="#s3">사진 못 열게 막기</a><span>아이들 얼굴이 밖으로 나가지 않게 합니다</span></li>
+<li><a href="#s4">영상 도구 설치</a><span>영상을 만드는 무료 도구를 깝니다</span></li>
+<li><a href="#s5">재료 넣기</a><span>사진, 영상, 노래, 명단을 넣습니다</span></li>
+<li><a href="#s6">계획 세우기</a><span>어떤 영상이 될지 먼저 정합니다</span></li>
+<li><a href="#s7">사진 고르기</a><span>흐린 사진과 겹친 사진을 뺍니다</span></li>
+<li><a href="#s8">노래와 자막</a><span>노래 박자에 사진을 맞춥니다</span></li>
+<li><a href="#s9">첫 장면과 이름</a><span>제목, 아이들 이름, 편지를 넣습니다</span></li>
+<li><a href="#s10">고치고 뽑기</a><span>고친 뒤 영상 파일로 만듭니다</span></li>
 </ol></nav>
 
-<h3 id="s1">1단계. 앱 설치</h3>
-<p>인터넷 주소창에 <a href="https://claude.com/download">claude.com/download</a>를 치세요. 비슷한 가짜 사이트가 있을 수 있으니 글자를 꼭 확인하세요.</p>
-<img src="ep01/1_download.jpg" alt="클로드 다운로드 화면. 윈도우용 다운로드 단추가 있다" width="1100" height="476" loading="lazy">
-<p>윈도우용을 받아 빠르게 두 번 누르면 설치됩니다. 앱이 열리면 이메일이나 구글 계정으로 가입하고, 유료 요금제를 결제하세요. 그다음 화면에서 ‘Code’를 누릅니다.</p>
-<img src="ep01/1_code.jpg" alt="클로드 앱 위쪽에 채팅과 Code 단추가 나란히 있는 예시 화면" width="1100" height="476" loading="lazy">
-<p>깃(Git)을 설치하라고 나오면 안내대로 설치하고 앱을 껐다 켜세요. 깃은 파일이 바뀐 기록을 남겨 주는 무료 프로그램입니다.</p>
-<p class="ok">코드 화면이 보이면 1단계 끝입니다.</p>
+<h3 id="s1"><span class="num">1단계</span>앱 설치</h3>
+<p class="lead">클로드라는 앱을 컴퓨터에 깝니다. <a class="clip" href="https://youtu.be/YhwREf--8Gs?t=133">영상에서 보기 (2분 13초)</a></p>
+<ol class="do">
+<li>인터넷 주소창에 <a href="https://claude.com/download">claude.com/download</a>를 치세요. 비슷한 가짜 사이트가 있을 수 있으니 글자를 꼭 확인하세요.
+<img src="ep01/1_download.jpg" alt="클로드 다운로드 화면. 윈도우용 다운로드 단추가 있다" width="1100" height="476" loading="lazy"></li>
+<li>윈도우용을 내려받아, 받은 파일을 빠르게 두 번 누르면 설치됩니다.</li>
+<li>앱이 열리면 이메일이나 구글 계정으로 가입하고, 유료 요금제를 결제하세요.</li>
+<li>화면 위쪽에서 <b>Code</b>를 누릅니다. 채팅은 이야기하는 곳, Code는 내 컴퓨터에서 일을 시키는 곳이에요.
+<img src="ep01/1_code.jpg" alt="클로드 앱 위쪽에 채팅과 Code 단추가 나란히 있는 예시 화면" width="1100" height="476" loading="lazy"></li>
+</ol>
+<p class="ok">✅ 코드 화면이 보이면 1단계 끝입니다.</p>
+<details><summary>깃(Git)을 설치하라고 나오면</summary><p>안내대로 설치한 뒤 클로드 앱을 완전히 껐다가 다시 켜세요. 깃은 파일이 바뀐 기록을 남겨 주는 무료 프로그램입니다.</p></details>
 
-<h3 id="s2">2단계. 빈 폴더 만들기</h3>
-<p>바탕 화면 빈 곳에서 마우스 오른쪽 단추를 누르고 ‘새로 만들기’, ‘폴더’를 차례로 누르세요. 이름은 ‘졸업영상’으로 합니다. 사진은 아직 넣지 마세요.</p>
-<p>앱에서 일할 곳을 ‘로컬’로 고르고, 방금 만든 졸업영상 폴더를 고르세요. 로컬은 내 컴퓨터라는 뜻입니다.</p>
-<img src="ep01/2_local.jpg" alt="실행 위치는 로컬, 작업할 폴더는 졸업영상으로 고른 예시 화면" width="1100" height="476" loading="lazy">
-<p>아래쪽 빈칸에 첫 부탁을 쓰고 엔터를 누르세요.</p>
-<div class="say">이 폴더 안에 사진이랑 영상이랑 노래, 꼭 넣을 사진이랑 명단이랑 완성까지, 여섯 개 폴더를 만들어 줘.</div>
-<p>클로드가 이 일을 해도 되는지 물어보면, 읽어 보고 ‘허용’을 누르세요.</p>
-<img src="ep01/2_allow.jpg" alt="폴더 여섯 개를 만들어도 되는지 묻는 창에 거절과 허용 단추가 있는 예시 화면" width="1100" height="476" loading="lazy">
-<p class="ok">졸업영상 폴더를 열었을 때 폴더 여섯 개가 있으면 됩니다.</p>
+<h3 id="s2"><span class="num">2단계</span>빈 폴더 만들기</h3>
+<p class="lead">폴더는 파일을 넣어 두는 서랍입니다. 졸업영상에 쓸 것은 전부 이 서랍 하나에 모읍니다. <a class="clip" href="https://youtu.be/YhwREf--8Gs?t=173">영상에서 보기 (2분 53초)</a></p>
+<ol class="do">
+<li>바탕 화면의 빈 곳에서 마우스 <b>오른쪽</b> 단추를 누릅니다.</li>
+<li>‘새로 만들기’, ‘폴더’를 차례로 누르고, 이름을 <b>졸업영상</b>이라고 쓴 뒤 Enter. 사진은 아직 넣지 마세요.</li>
+<li>클로드 앱에서 일할 곳을 <b>로컬</b>로 고르고, 방금 만든 졸업영상 폴더를 고릅니다. 로컬은 ‘내 컴퓨터’라는 뜻이에요.
+<img src="ep01/2_local.jpg" alt="실행 위치는 로컬, 작업할 폴더는 졸업영상으로 고른 예시 화면" width="1100" height="476" loading="lazy"></li>
+<li>아래쪽 빈칸에 첫 부탁을 보냅니다.
+<div class="say">이 폴더 안에 사진이랑 영상이랑 노래, 꼭 넣을 사진이랑 명단이랑 완성까지, 여섯 개 폴더를 만들어 줘.</div></li>
+<li>해도 되는지 물어보는 창이 뜨면, 읽어 보고 <b>허용</b>을 누릅니다. 클로드는 일을 하기 전에 이렇게 자주 물어봅니다.
+<img src="ep01/2_allow.jpg" alt="폴더 여섯 개를 만들어도 되는지 묻는 창에 거절과 허용 단추가 있는 예시 화면" width="1100" height="476" loading="lazy"></li>
+</ol>
+<p class="ok">✅ 졸업영상 폴더를 열었을 때 폴더 여섯 개가 있으면 됩니다.</p>
 
-<h3 id="s3">3단계. 사진 못 열게 막기</h3>
-<p>제일 중요한 단계입니다. 클로드가 사진을 열어 보면 그 사진은 인터넷 너머의 회사 컴퓨터(서버)로 나갑니다.</p>
-<p>학기 초 개인정보 동의서에 인공지능 서비스에 사진을 넣는 것까지 동의를 받으셨다면 그대로 하셔도 됩니다. 그런 동의가 없다면 문제가 될 수 있습니다. 경기도교육청 「생성형 인공지능 활용교육」 교사용 가이드라인 71쪽에도 동의받지 않은 사람의 얼굴과 이름을 넣는 것은 주의하라고 나와 있습니다. 학교마다 다를 수 있으니 개인정보 담당 선생님께 확인하세요.</p>
-<p>그래서 클로드가 사진을 직접 못 열게 먼저 막아 둡니다.</p>
-<div class="say">사진과 영상, 꼭 넣을 사진, 명단 폴더는 네가 열어 보지 못하게 설정해 줘. 거기 있는 파일은 내 컴퓨터에서 도는 프로그램으로만 다루고, 너는 숫자와 파일 이름만 봐. 새로 만든 파일도 아이 얼굴이 나오면 열어 보지 마.</div>
+<h3 id="s3"><span class="num">3단계</span>사진 못 열게 막기</h3>
+<p class="lead">제일 중요한 단계입니다. 클로드가 사진을 열어 보면, 그 사진은 인터넷 너머 회사의 컴퓨터(서버)로 나갑니다. <a class="clip" href="https://youtu.be/YhwREf--8Gs?t=230">영상에서 보기 (3분 50초)</a></p>
+<p>학기 초 개인정보 동의서에서 <b>인공지능 서비스에 사진을 넣는 것까지</b> 동의를 받으셨다면 그대로 하셔도 됩니다. 그런 동의가 없다면 문제가 될 수 있어요. 경기도교육청 「생성형 인공지능 활용교육」 교사용 가이드라인 71쪽에도 동의받지 않은 사람의 얼굴과 이름을 넣는 것은 주의하라고 나와 있습니다. 학교마다 다를 수 있으니 개인정보 담당 선생님께 확인하세요.</p>
 <img src="ep01/3_wall.jpg" alt="사진은 내 컴퓨터에 남고 서버에는 얼굴 수와 흐림 같은 숫자만 가는 그림" width="1100" height="476" loading="lazy">
-<p>정말 막혔는지 시험해 보세요. 사진 폴더에 하늘이나 꽃 사진을 한 장 넣고 이렇게 시킵니다.</p>
-<div class="say">이 사진 열어 봐.</div>
-<p>못 연다고 하면 성공입니다. 만약 열린다면 아이들 사진은 넣지 말고 다시 부탁하세요.</p>
-<div class="say">안 막혔어. 다시 막아 줘.</div>
-<p>막아 두어도 완벽한 자물쇠는 아닙니다. 클로드가 사진이나 만든 영상을 열어 보겠다고 물으면 ‘거절’을 누르세요. 대화창에 아이들 사진을 직접 붙여 넣지도 마세요. 붙여 넣는 순간 서버로 나갑니다.</p>
-<p class="ok">시험 사진을 못 연다고 하면 됩니다.</p>
+<ol class="do">
+<li>클로드가 사진을 직접 못 열게 먼저 막아 둡니다.
+<div class="say">사진과 영상, 꼭 넣을 사진, 명단 폴더는 네가 열어 보지 못하게 설정해 줘. 거기 있는 파일은 내 컴퓨터에서 도는 프로그램으로만 다루고, 너는 숫자와 파일 이름만 봐. 새로 만든 파일도 아이 얼굴이 나오면 열어 보지 마.</div></li>
+<li>정말 막혔는지 시험합니다. 사진 폴더에 <b>하늘이나 꽃 사진</b>을 한 장 넣고 이렇게 시켜 보세요.
+<div class="say">이 사진 열어 봐.</div></li>
+<li><b>못 연다고 하면 성공</b>입니다. 만약 열린다면 아이들 사진은 넣지 말고 다시 부탁하세요.
+<div class="say">안 막혔어. 다시 막아 줘.</div></li>
+</ol>
+<p class="ok">✅ 시험 사진을 못 연다고 하면 됩니다.</p>
+<p class="warn">⚠️ 막아 두어도 완벽한 자물쇠는 아닙니다. 클로드가 사진이나 만든 영상을 열어 보겠다고 물으면 <b>거절</b>을 누르세요. 대화창에 아이들 사진을 직접 붙여 넣지도 마세요. 붙여 넣는 순간 서버로 나갑니다.</p>
 
-<h3 id="s4">4단계. 영상 도구 설치</h3>
-<p>영상을 만드는 무료 도구 ‘하이퍼프레임스’를 설치합니다. 이 도구가 움직이려면 노드(Node.js)와 에프에프엠펙(FFmpeg)이라는 무료 프로그램도 필요합니다. 하나씩 찾아다니지 말고 설치도 클로드에게 시키세요.</p>
-<div class="say">하이퍼프레임스로 영상을 만들고 싶어. 필요한 게 있는지 보고, 없는 것만 설치해 줘. 뭘 까는지 쉬운 말로 먼저 알려 줘.</div>
-<p>모르는 말이 나오면 이렇게 물어보세요.</p>
+<h3 id="s4"><span class="num">4단계</span>영상 도구 설치</h3>
+<p class="lead">영상을 만드는 무료 도구 ‘하이퍼프레임스’를 깝니다. 이 도구가 움직이려면 노드(Node.js)와 에프에프엠펙(FFmpeg)이라는 무료 프로그램도 필요해요. 하나씩 찾아다니지 말고 설치도 클로드에게 시키세요. <a class="clip" href="https://youtu.be/YhwREf--8Gs?t=314">영상에서 보기 (5분 14초)</a></p>
+<ol class="do">
+<li>설치를 부탁합니다.
+<div class="say">하이퍼프레임스로 영상을 만들고 싶어. 필요한 게 있는지 보고, 없는 것만 설치해 줘. 뭘 까는지 쉬운 말로 먼저 알려 줘.</div></li>
+<li>무엇을 깔지 알려 주면 읽고, 허용을 물으면 눌러 주세요. 윈도우가 ‘변경을 허용할까요?’ 하고 물으면 <b>예</b>를 누릅니다.</li>
+<li>잘 됐는지 짧은 영상으로 확인합니다.
+<div class="say">안녕이라고 적힌 3초짜리 영상을 만들어서 완성 폴더에 넣어 줘.</div></li>
+</ol>
+<p class="ok">✅ 완성 폴더의 영상을 두 번 눌러 ‘안녕’이 나오면 됩니다.</p>
+<details><summary>모르는 말이 나오거나 빨간 글씨가 뜨면</summary>
+<p>놀라지 마세요. 뜻을 몰라도 됩니다. 그대로 물어보면 돼요.</p>
 <div class="say">이게 무슨 뜻이야?</div>
-<p>빨간 글씨로 오류가 나와도 놀라지 마세요.</p>
-<div class="say">오류가 났어. 고쳐 줘.</div>
-<p>잘 됐는지 짧은 영상으로 확인합니다.</p>
-<div class="say">안녕이라고 적힌 3초짜리 영상을 만들어서 완성 폴더에 넣어 줘.</div>
-<p class="ok">완성 폴더의 영상을 두 번 눌러 ‘안녕’이 나오면 됩니다.</p>
+<div class="say">오류가 났어. 고쳐 줘.</div></details>
 
-<h3 id="s5">5단계. 재료 넣기</h3>
-<p>사진은 원본 그대로 옮기는 것이 핵심입니다. 휴대폰을 충전하는 선으로 컴퓨터에 연결해서 옮기거나, 교육용 원드라이브나 네이버 마이박스에 올렸다가 내려받으세요. 메신저로 보내면 화질이 떨어질 수 있습니다.</p>
+<h3 id="s5"><span class="num">5단계</span>재료 넣기</h3>
+<p class="lead">여기서 핵심은 하나, <b>사진을 원본 그대로</b> 옮기는 것입니다. 메신저로 보내면 화질이 떨어질 수 있어요. <a class="clip" href="https://youtu.be/YhwREf--8Gs?t=374">영상에서 보기 (6분 14초)</a></p>
+<h4>휴대폰 사진을 선으로 옮기기</h4>
+<ol class="do">
+<li>휴대폰 잠금을 풀고, 충전하는 선으로 컴퓨터에 연결합니다.</li>
+<li>휴대폰에 허용할지 묻는 창이 뜨면 <b>허용</b>(아이폰은 ‘신뢰’)을 누릅니다. 안드로이드 휴대폰은 알림에서 USB를 눌러 ‘파일 전송’을 고릅니다.</li>
+<li>컴퓨터에서 노란 폴더 모양(파일 탐색기)을 열고, 내 휴대폰 안의 <b>DCIM</b> 폴더로 들어갑니다. 여기에 찍은 사진이 있습니다.</li>
+<li>옮길 사진을 골라 졸업영상 폴더의 <b>사진</b> 폴더로 끌어다 놓습니다.</li>
+</ol>
+<p>선이 번거로우면 교육용 원드라이브나 네이버 마이박스에 올렸다가 컴퓨터에서 내려받아도 됩니다.</p>
+<h4>폴더마다 넣을 것</h4>
 <dl>
-<dt>사진</dt><dd>정리하지 말고 다 넣으세요. 파일 이름에 아이 이름이 있으면 ‘봄소풍’, ‘운동회’처럼 행사 이름으로 바꾸세요. 파일 이름은 클로드가 봅니다.</dd>
-<dt>꼭 넣을 사진</dt><dd>단체 사진처럼 빠지면 안 되는 것만 넣으세요. 빠지길 원하는 아이가 있으면 그 사진은 미리 빼 두세요.</dd>
-<dt>영상</dt><dd>휴대폰을 가로로 눕혀 달려오기, 점프하기, 손 흔들기를 5초씩 찍어 넣으세요.</dd>
-<dt>노래</dt><dd>노래 한 곡을 넣으세요. 우리 반 노래를 만들고 싶으면 <a href="https://suno.com">수노</a>를 써 보세요. 가사는 메모장에 적어 같이 넣습니다. 유튜브에 올릴 거라면 써도 되는 노래인지 확인하세요.</dd>
-<dt>명단</dt><dd>엑셀 파일 하나에 번호, 이름, 한마디 세 칸을 적어 넣으세요.</dd>
+<dt>📷 사진</dt><dd>정리하지 말고 다 넣으세요. 파일 이름에 아이 이름이 있으면 ‘봄소풍’, ‘운동회’처럼 행사 이름으로 바꾸세요. <b>파일 이름은 클로드가 봅니다.</b> 이름 바꾸기는 파일을 한 번 누르고 F2 키를 누르면 됩니다. 여러 장을 함께 고르고 F2를 누르면 뒤에 번호가 붙어요.</dd>
+<dt>⭐ 꼭 넣을 사진</dt><dd>단체 사진처럼 빠지면 안 되는 것만 넣으세요. 빠지길 원하는 아이가 있으면 그 사진은 미리 빼 두세요.</dd>
+<dt>🎥 영상</dt><dd>휴대폰을 가로로 눕혀 달려오기, 점프하기, 손 흔들기를 5초씩 찍어 넣으세요.</dd>
+<dt>🎵 노래</dt><dd>노래 한 곡을 넣으세요. 우리 반 노래를 만들고 싶으면 <a href="https://suno.com">수노</a>를 써 보세요. 가사는 메모장에 적어 같이 넣습니다. 유튜브에 올릴 거라면 써도 되는 노래인지 확인하세요.</dd>
+<dt>📋 명단</dt><dd>엑셀 파일 하나를 만들어 첫 줄에 <b>번호, 이름, 한마디</b>를 쓰고, 둘째 줄부터 한 명에 한 줄씩 적어 저장합니다.
+<img src="ep01/5_list.jpg" alt="번호, 이름, 한마디 세 칸이 있는 명단 엑셀 예시" width="1100" height="476" loading="lazy"></dd>
 </dl>
-<img src="ep01/5_list.jpg" alt="번호, 이름, 한마디 세 칸이 있는 명단 엑셀 예시" width="1100" height="476" loading="lazy">
-<h4>배경 영상도 만들고 싶다면 (안 해도 됩니다)</h4>
-<p>문이 열리는 장면 같은 배경은 <a href="https://labs.google/flow">구글 플로우</a>나 <a href="https://www.canva.com">캔바</a>에서 글로 적어 만들 수 있습니다. 초중고 선생님은 캔바에서 교사 인증을 하면 무료로 쓸 수 있습니다. 아이들 사진은 올리지 말고 배경만 만드세요.</p>
-<div class="say">어두운 학교 복도에서 교실 미닫이문이 열리고, 햇살과 벚꽃이 쏟아져 나온다. 사람과 글자는 없음.</div>
-<p class="ok">사진, 노래, 명단이 각 폴더에 들어 있으면 됩니다.</p>
+<p class="ok">✅ 사진, 노래, 명단이 각 폴더에 들어 있으면 됩니다.</p>
+<details><summary>아이폰 사진이 안 열리면</summary><div class="say">아이폰 사진이 안 열리면 jpg로 복사본을 만들어 줘. 원본은 지우지 마.</div></details>
+<details><summary>배경 영상도 만들고 싶다면 (안 해도 됩니다)</summary>
+<p>문이 열리는 장면 같은 배경은 <a href="https://labs.google/flow">구글 플로우</a>나 <a href="https://www.canva.com">캔바</a>에서 글로 적어 만들 수 있습니다. 초중고 선생님은 캔바에서 교사 인증을 하면 무료로 쓸 수 있습니다. 아이들 사진은 올리지 말고 배경만 만드세요. <a class="clip" href="https://youtu.be/YhwREf--8Gs?t=449">영상에서 보기 (7분 29초)</a></p>
+<div class="say">어두운 학교 복도에서 교실 미닫이문이 열리고, 햇살과 벚꽃이 쏟아져 나온다. 사람과 글자는 없음.</div></details>
 
-<h3 id="s6">6단계. 계획 세우기</h3>
-<p>바로 만들어 달라고 하지 말고 계획부터 받으세요.</p>
-<div class="say">이 폴더로 우리 반 졸업영상을 만들고 싶어. 바로 만들지 말고, 먼저 나한테 물어보고 계획부터 보여 줘.</div>
-<p>클로드가 길이, 분위기, 순서를 물어봅니다. 고르기만 하면 되고, 모르겠으면 이렇게 답하세요.</p>
-<div class="say">추천하는 걸로 해 줘.</div>
-<img src="ep01/6_plan.jpg" alt="0초 문이 열리고 제목, 8초 3월 봄 사진처럼 시간과 장면이 적힌 계획 예시" width="1100" height="476" loading="lazy">
-<p class="ok">계획을 읽고 바꿀 곳만 말하면 됩니다.</p>
+<h3 id="s6"><span class="num">6단계</span>계획 세우기</h3>
+<p class="lead">바로 만들어 달라고 하지 말고 <b>계획부터</b> 받으세요. 계획에서 고치면 훨씬 덜 힘듭니다. <a class="clip" href="https://youtu.be/YhwREf--8Gs?t=517">영상에서 보기 (8분 37초)</a></p>
+<ol class="do">
+<li>이렇게 부탁합니다.
+<div class="say">이 폴더로 우리 반 졸업영상을 만들고 싶어. 바로 만들지 말고, 먼저 나한테 물어보고 계획부터 보여 줘.</div></li>
+<li>클로드가 길이, 분위기, 순서를 물어봅니다. 고르기만 하면 되고, 모르겠으면 이렇게 답하세요.
+<div class="say">추천하는 걸로 해 줘.</div></li>
+<li>나온 계획을 읽고, 바꿀 곳만 말합니다.
+<img src="ep01/6_plan.jpg" alt="0초 문이 열리고 제목, 8초 3월 봄 사진처럼 시간과 장면이 적힌 계획 예시" width="1100" height="476" loading="lazy"></li>
+</ol>
+<p class="ok">✅ 계획이 마음에 들면 다음 단계로 갑니다.</p>
 
-<h3 id="s7">7단계. 사진 고르기</h3>
+<h3 id="s7"><span class="num">7단계</span>사진 고르기</h3>
+<p class="lead">수백 장을 눈으로 넘기지 않아도 됩니다. 내 컴퓨터의 프로그램이 사진마다 점수를 매기고, 클로드는 <b>그 점수만</b> 보고 고릅니다. <a class="clip" href="https://youtu.be/YhwREf--8Gs?t=556">영상에서 보기 (9분 16초)</a></p>
+<ol class="do">
+<li>골라 달라고 합니다.
 <div class="say">얼굴이 크고 또렷한 사진을 먼저 골라 줘. 흐린 사진, 뒷모습, 비슷한 사진은 빼고, 뺀 이유를 표로 보여 줘. 원본은 지우지 마.</div>
-<p>내 컴퓨터에서 프로그램이 사진마다 점수를 매기고, 클로드는 그 점수만 보고 고릅니다.</p>
-<img src="ep01/7_score.jpg" alt="파일 이름마다 얼굴 수, 선명도, 고름과 뺌, 뺀 이유가 적힌 표 예시" width="1100" height="476" loading="lazy">
-<div class="say">고른 사진을 번호를 붙여서 한 장에 모아 줘.</div>
-<p>이 모음판은 선생님이 직접 열어 보세요. 표정이 이상하거나 손 모양이 안 좋은 사진은 프로그램이 못 걸러 냅니다. 빼고 싶으면 번호만 말하세요.</p>
-<div class="say">7번, 12번 빼 줘.</div>
-<p class="ok">모음판에 남은 사진이 다 마음에 들면 됩니다.</p>
+<img src="ep01/7_score.jpg" alt="파일 이름마다 얼굴 수, 선명도, 고름과 뺌, 뺀 이유가 적힌 표 예시" width="1100" height="476" loading="lazy"></li>
+<li>고른 사진을 한눈에 볼 수 있게 모읍니다.
+<div class="say">고른 사진을 번호를 붙여서 한 장에 모아 줘.</div></li>
+<li>모음판은 <b>선생님이 직접 열어</b> 보세요. 이상한 표정이나 손 모양은 프로그램이 못 걸러 냅니다. 빼고 싶으면 번호만 말하면 됩니다.
+<div class="say">7번, 12번 빼 줘.</div></li>
+</ol>
+<p class="ok">✅ 모음판에 남은 사진이 다 마음에 들면 됩니다.</p>
 
-<h3 id="s8">8단계. 노래와 자막</h3>
-<div class="say">노래 박자에 맞춰 사진을 넘겨 줘. 한 번 쓴 사진은 다시 쓰지 마.</div>
-<p>뒤에 있는 말이 중요합니다. 이 말을 안 했더니 저는 같은 영상이 다섯 번쯤 나왔습니다. 신나는 부분은 화면을 나눠 보세요.</p>
+<h3 id="s8"><span class="num">8단계</span>노래와 자막</h3>
+<p class="lead">사진이 노래 박자에 맞춰 넘어가게 합니다. <a class="clip" href="https://youtu.be/YhwREf--8Gs?t=606">영상에서 보기 (10분 6초)</a></p>
+<ol class="do">
+<li>박자에 맞춰 달라고 합니다. <b>뒤에 있는 말이 중요해요.</b> 이 말을 안 했더니 저는 같은 영상이 다섯 번쯤 나왔습니다.
+<div class="say">노래 박자에 맞춰 사진을 넘겨 줘. 한 번 쓴 사진은 다시 쓰지 마.</div></li>
+<li>신나는 부분은 화면을 나눠 보세요.
 <div class="say">신나는 부분에서는 화면을 둘로, 넷으로 나눠 줘.</div>
-<img src="ep01/8_split.jpg" alt="화면을 넷으로 나눠 인형 반 사진 네 장을 한꺼번에 보여 주는 장면" width="1100" height="618" loading="lazy">
-<p>가사를 넣어 두셨으면 자막도 부탁하세요.</p>
-<div class="say">가사 파일로 자막도 넣어 줘.</div>
-<p class="ok">사진이 노래 박자에 맞춰 넘어가면 됩니다.</p>
+<img src="ep01/8_split.jpg" alt="화면을 넷으로 나눠 인형 반 사진 네 장을 한꺼번에 보여 주는 장면" width="1100" height="618" loading="lazy"></li>
+<li>가사를 넣어 두셨으면 자막도 부탁합니다.
+<div class="say">가사 파일로 자막도 넣어 줘.</div></li>
+</ol>
+<p class="ok">✅ 사진이 노래 박자에 맞춰 넘어가면 됩니다.</p>
 
-<h3 id="s9">9단계. 첫 장면과 이름</h3>
-<div class="say">문이 열리는 영상 위에 제목을 얹어서 첫 장면으로 써 줘.</div>
-<p>다음은 한 명씩 나오는 장면입니다. 누가 누구인지는 클로드가 모르니, 명단 엑셀에 칸을 하나 더 만들어 모음판에서 본 사진 번호를 적어 주세요.</p>
-<img src="ep01/9_list.jpg" alt="명단 엑셀 맨 오른쪽에 사진 번호 칸을 더한 예시" width="1100" height="476" loading="lazy">
+<h3 id="s9"><span class="num">9단계</span>첫 장면과 이름</h3>
+<p class="lead">영상의 처음과 끝, 눈물 버튼을 만드는 단계입니다. <a class="clip" href="https://youtu.be/YhwREf--8Gs?t=645">영상에서 보기 (10분 45초)</a></p>
+<ol class="do">
+<li>첫 장면을 만듭니다.
+<div class="say">문이 열리는 영상 위에 제목을 얹어서 첫 장면으로 써 줘.</div></li>
+<li>누가 누구인지는 클로드가 모릅니다. 명단 엑셀 오른쪽에 <b>사진 번호</b> 칸을 하나 더 만들고, 모음판에서 본 번호를 적어 주세요.
+<img src="ep01/9_list.jpg" alt="명단 엑셀 맨 오른쪽에 사진 번호 칸을 더한 예시" width="1100" height="476" loading="lazy"></li>
+<li>한 명씩 나오는 장면을 부탁합니다.
 <div class="say">명단대로 한 명씩 사진과 이름, 한마디가 나오게 해 줘. 명단은 열지 말고, 영상을 만들 때 프로그램이 읽어서 넣게 해 줘.</div>
-<img src="ep01/9_name.jpg" alt="인형 사진 옆에 1번 곰돌이, 급식 줄에서 늘 먼저 양보하던 친구라고 적힌 장면" width="1100" height="618" loading="lazy">
-<p>‘같이 먹은 점심 187번’처럼 우리 반만 아는 숫자도 넣어 보세요. 마지막은 편지입니다. 메모장에 적어 졸업영상 폴더에 넣어 두고 부탁하세요.</p>
-<div class="say">내가 쓴 편지를 영상 위에 한 줄씩 띄워 줘.</div>
-<p>초안을 주고 클로드에게 다듬어 달라고 할 수도 있습니다. 그래도 편지만은 선생님이 직접 써 주시면 좋겠습니다.</p>
-<p class="ok">이름과 한마디가 맞게 나오면 됩니다.</p>
+<img src="ep01/9_name.jpg" alt="인형 사진 옆에 1번 곰돌이, 급식 줄에서 늘 먼저 양보하던 친구라고 적힌 장면" width="1100" height="618" loading="lazy"></li>
+<li>‘같이 먹은 점심 187번’처럼 우리 반만 아는 숫자도 넣어 보세요.</li>
+<li>마지막은 편지입니다. 메모장에 적어 졸업영상 폴더에 저장해 두고 부탁하세요.
+<div class="say">내가 쓴 편지를 영상 위에 한 줄씩 띄워 줘.</div></li>
+</ol>
+<p class="ok">✅ 이름과 한마디가 맞게 나오면 됩니다.</p>
+<p>초안을 주고 클로드에게 다듬어 달라고 할 수도 있어요. 그래도 편지만은 선생님이 직접 써 주시면 좋겠습니다. 💛</p>
 
-<h3 id="s10">10단계. 고치고 뽑기</h3>
-<p>한 번에 마음에 들지는 않습니다. 저도 여섯 번째 판에서야 끝냈습니다. 고칠 때는 시간과 바꿀 것만 말하고, ‘나머지는 건드리지 마’를 꼭 붙이세요.</p>
+<h3 id="s10"><span class="num">10단계</span>고치고 뽑기</h3>
+<p class="lead">한 번에 마음에 들지는 않습니다. 저도 여섯 번째 판에서야 끝냈어요. <a class="clip" href="https://youtu.be/YhwREf--8Gs?t=694">영상에서 보기 (11분 34초)</a></p>
+<ol class="do">
+<li>고칠 때는 <b>시간과 바꿀 것</b>만 말하고, ‘나머지는 건드리지 마’를 꼭 붙이세요.
 <div class="say">12초에 나오는 사진만 다른 걸로 바꿔 줘. 나머지는 건드리지 마.</div>
-<div class="say">글씨체가 안 어울려. 어울리는 걸로 세 개 보여 줘.</div>
-<p>다 마음에 들면 영상 파일로 뽑습니다.</p>
-<div class="say">영상 파일로 뽑아서 완성 폴더에 넣어 줘. 휴대폰으로 볼 작은 파일도 하나 만들어 줘.</div>
-<p>제 컴퓨터에서는 7분짜리를 뽑는 데 15분쯤 걸렸습니다. 다 되면 처음부터 끝까지 직접 보세요. 빠진 아이는 없는지, 이름은 맞는지 확인하고, 졸업식 할 곳에서 소리까지 미리 틀어 보세요. 유튜브처럼 밖에 올릴 영상이라면 보호자 동의를 먼저 받으세요.</p>
-<p class="ok">빠진 아이 없이 끝까지 나오면 완성입니다.</p>
+<div class="say">글씨체가 안 어울려. 어울리는 걸로 세 개 보여 줘.</div></li>
+<li>다 마음에 들면 영상 파일로 뽑습니다. 제 컴퓨터에서는 7분짜리를 뽑는 데 15분쯤 걸렸어요.
+<div class="say">영상 파일로 뽑아서 완성 폴더에 넣어 줘. 휴대폰으로 볼 작은 파일도 하나 만들어 줘.</div></li>
+<li>처음부터 끝까지 직접 봅니다. <b>빠진 아이는 없는지, 이름은 맞는지</b> 확인하고, 졸업식을 할 곳에서 소리까지 미리 틀어 보세요.</li>
+<li>유튜브처럼 밖에 올릴 영상이라면 보호자 동의를 먼저 받으세요.</li>
+</ol>
+<p class="ok">✅ 빠진 아이 없이 끝까지 나오면 완성입니다. 정말 수고하셨어요! 🎉</p>
 
 <h3 id="help">막혔을 때 쓰는 말</h3>
-<p>뺀 사진이 다음 영상에 또 나올 때</p>
-<div class="say">뺀 사진은 목록으로 적어 두고, 다시는 쓰지 마.</div>
-<p>만드는 데 너무 오래 걸릴 때. 저는 13시간 걸린다던 일이 이 말 한마디에 19분 만에 끝났습니다.</p>
-<div class="say">왜 이렇게 느린지 찾아서 고쳐 줘.</div>
-<p>아이폰 사진이 안 열릴 때</p>
-<div class="say">아이폰 사진이 안 열리면 jpg로 복사본을 만들어 줘. 원본은 지우지 마.</div>
-<p>뭘 눌러야 할지 모를 때</p>
-<div class="say">지금 화면에서 뭘 눌러야 해?</div>
-<p>사용 한도에 걸려 멈추면 고장이 아닙니다. 화면에 나온 시간까지 쉬었다가 이어서 하세요. 다음 날에는 어제 하던 대화를 다시 열면 그대로 이어집니다. 끊길까 걱정되면 맨 처음에 이렇게 부탁해 두세요.</p>
-<div class="say">작업 기록을 이 폴더에 계속 남겨 둬. 내가 이어서 하자고 하면, 그 기록을 보고 이어서 해 줘.</div>
+<details><summary>뺀 사진이 다음 영상에 또 나와요</summary><div class="say">뺀 사진은 목록으로 적어 두고, 다시는 쓰지 마.</div></details>
+<details><summary>만드는 데 너무 오래 걸려요</summary><p>저는 13시간 걸린다던 일이 이 말 한마디에 19분 만에 끝났습니다.</p><div class="say">왜 이렇게 느린지 찾아서 고쳐 줘.</div></details>
+<details><summary>뭘 눌러야 할지 모르겠어요</summary><div class="say">지금 화면에서 뭘 눌러야 해?</div></details>
+<details><summary>사용 한도에 걸렸다며 멈췄어요</summary><p>고장이 아닙니다. 화면에 나온 시간까지 쉬었다가 이어서 하세요.</p></details>
+<details><summary>다음 날 이어서 하고 싶어요</summary><p>어제 하던 대화를 다시 열면 그대로 이어집니다. 끊길까 걱정되면 맨 처음에 이렇게 부탁해 두세요.</p><div class="say">작업 기록을 이 폴더에 계속 남겨 둬. 내가 이어서 하자고 하면, 그 기록을 보고 이어서 해 줘.</div></details>
+
+<h3 id="words">낱말 풀이</h3>
+<dl>
+<dt>클로드 코드</dt><dd>클로드 앱의 Code 화면. 내 컴퓨터의 폴더를 보고 파일을 만들거나 고쳐 줍니다.</dd>
+<dt>서버</dt><dd>인터넷 너머에 있는 회사의 컴퓨터.</dd>
+<dt>원본</dt><dd>처음 찍은 그대로의 파일.</dd>
+<dt>깃(Git)</dt><dd>파일이 바뀐 기록을 남겨 주는 무료 프로그램.</dd>
+<dt>노드, 에프에프엠펙</dt><dd>영상 도구가 돌아가려면 필요한 무료 프로그램.</dd>
+<dt>하이퍼프레임스</dt><dd>꾸민 화면을 영상 파일로 만들어 주는 무료 도구.</dd>
+<dt>뽑기(렌더링)</dt><dd>만든 화면을 영상 파일 하나로 굽는 일.</dd>
+<dt>사용 한도</dt><dd>정해진 시간 동안 쓸 수 있는 양. 다 쓰면 잠시 쉬어야 합니다.</dd>
+</dl>
 
 <h3>내년을 위한 마지막 부탁</h3>
 <div class="say">이번에 한 순서를 내년에도 쓸 수 있게 저장해 줘.</div>
 <p>이 글은 하나의 예시입니다. 원하는 흐름이 있으면 클로드 코드와 이야기하면서 선생님만의 계획서를 만들어 가세요.</p>
+<p>아이들과의 마지막 시간을 준비하시는 선생님, 올 한 해도 정말 애 많이 쓰셨어요. 따뜻하고 평안한 연말 보내세요! 🎄</p>
 <p class="note">그림에 나오는 반은 설명을 위해 만든 인형 반입니다. 앱 화면은 알아보기 쉽게 다시 그린 예시라 실제와 조금 다를 수 있습니다.</p>
 </section>
 
