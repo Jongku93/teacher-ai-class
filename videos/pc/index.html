@@ -619,7 +619,7 @@ dl{margin:14px 0}dt{font-weight:600;margin-top:14px}dd{margin:2px 0 0}
 <dialog id="big" aria-label="그림 크게 보기"><button type="button">닫기</button><img alt=""></dialog>
 <script>
 // 영상을 올린 뒤 VIDEO만 채운다. 예: VIDEO = "https://youtu.be/영상번호". T는 완성본(12-25, 15분 19초)에서 단계가 시작하는 초
-const VIDEO = "", T = {sticker: 62, s1: 123, s2: 176, s3: 228, hand: 298, doc: 362, s4: 409, login: 459, drive: 498, office: 539, shot: 574, s5: 614, compare: 666, s6: 675, s7: 759, s8: 799, s9: 836};
+const VIDEO = "https://youtu.be/CCGeIQsEm2Y", T = {sticker: 62, s1: 123, s2: 176, s3: 228, hand: 298, doc: 362, s4: 409, login: 459, drive: 498, office: 539, shot: 574, s5: 614, compare: 666, s6: 675, s7: 759, s8: 799, s9: 836};
 if (VIDEO) { const f = document.getElementById("film"); f.href = VIDEO; f.querySelector(".btn").textContent = "특별편 영상 보기"; document.getElementById("read").hidden = false; }
 if (VIDEO) for (const [id, s] of Object.entries(T)) {
   const a = document.createElement("a"), m = Math.floor(s / 60);
