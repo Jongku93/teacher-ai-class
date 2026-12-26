@@ -486,7 +486,7 @@ mark{background:var(--yellow);color:inherit;padding:0 3px;border-radius:3px}
 
 <script>
 // 영상을 올린 뒤 VIDEO와 T(단계가 시작하는 초)를 채운다. 예: VIDEO = "https://youtu.be/영상번호"
-const VIDEO = "", T = {};
+const VIDEO = "https://youtu.be/bZ2lFmBScG4", T = {a1: 142, a2: 181, a3: 215, b1: 335, b2: 441, b3: 553, b4: 620, c1: 655, c2: 755, d1: 822, d2: 922, d3: 891, mine: 981};
 if (VIDEO) { const f = document.getElementById("film"); f.href = VIDEO; f.querySelector(".btn").textContent = "2편 영상 보기"; document.getElementById("read").hidden = false; }
 if (VIDEO) for (const [id, s] of Object.entries(T)) {
   const a = document.createElement("a"), m = Math.floor(s / 60);
