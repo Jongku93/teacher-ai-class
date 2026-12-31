@@ -1,0 +1,867 @@
+/** @OnlyCurrentDoc */
+// 취합 매크로 (그로쌤 Growthssam). 구글 스프레드시트의 확장 프로그램 > Apps Script에 붙여 넣는다.
+// 붙이고, 저장하고, 위쪽의 「실행」을 한 번 누른다. 구글이 처음 한 번만 허락을 묻는다. 그 뒤로는 시트의 「취합」 메뉴만 쓴다.
+// 시트에 적힌 글과 칠해 둔 색은 바꾸지 않는다. 결과는 새 탭(합친 표, 취합 통계, 겹치는 때)에만 적고, 겹친 칸에는 조건부 서식을 얹는다.
+
+// 맨 앞에 둔다. 편집기의 「실행」은 맨 앞의 함수를 부른다. 누르면 구글이 허락을 묻고, 시트에 「취합」 메뉴가 생긴다
+function 처음한번() {
+  SpreadsheetApp.getActive().getName();
+  try {
+    onOpen();
+    console.log("다 됐습니다. 시트로 돌아가서 위쪽의 「취합」을 누르세요.");
+  } catch {
+    console.log("허락을 받았습니다. 시트로 돌아가서 새로 고침을 누르면, 위쪽에 「취합」이 생깁니다.");
+  } // 편집기를 시트에서 열지 않았으면 메뉴를 바로 만들지 못한다
+}
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu("취합")
+    .addItem("여러 탭 한 장으로 합치기", "mergeTabs")
+    .addItem("안 낸 사람 찾기", "findMissing")
+    .addItem("두 번 낸 것 정리하기", "keepLast")
+    .addSeparator()
+    .addItem("한 번에 통계 내기", "countAll")
+    .addItem("겹치는 때 찾기", "findOverlap")
+    .addItem("시간표로 펼쳐 보기", "timetable")
+    .addSeparator()
+    .addItem("답마다 탭으로 나누기", "splitTabs")
+    .addItem("이름 가린 표 만들기", "maskNames")
+    .addSeparator()
+    .addItem("매크로가 만든 것 지우기", "cleanUp")
+    .addToUi();
+}
+
+const 다듬 = (t) =>
+    String(t ?? "")
+      .replace(/[\u00a0\u3000\s]+/g, " ")
+      .trim(),
+  민 = (t) =>
+    다듬(t)
+      .replace(/\([^)]*\)|[\s·:：*※\-_/,.()[\]<>「」]/g, "")
+      .toLowerCase();
+const 표시식 = '=LEN("취합 표시")>0',
+  목록탭 = "겹치는 때",
+  통계탭 = "취합 통계",
+  합친탭 = "합친 표",
+  못볼탭 = ["겹치는 때", "취합 통계", "시간표", "안 낸 사람"],
+  이름꼴 = /이름|성명|학생명|교사명|수업자|신청자/,
+  뺄꼴 = /연락처|전화|휴대|핸드폰|메일|주소|생년월일|비고|특이|메모|의견|건의|사유|타임스탬프/,
+  목록머리 = "취합 매크로가 적은 목록입니다";
+
+const 내가만든 = (시트) => 시트.getRange(1, 1).getDisplayValue() === 목록머리;
+function 결과탭(이름) {
+  // 선생님이 만든 같은 이름의 탭은 건드리지 않는다
+  const 책 = SpreadsheetApp.getActive(),
+    탭 = 책.getSheetByName(이름);
+  if (탭 && !내가만든(탭))
+    return void SpreadsheetApp.getUi().alert(`「${이름}」이라는 탭이 이미 있습니다. 그 탭의 이름을 바꾼 다음 다시 눌러 주세요.`);
+  if (탭) 탭.clear();
+  return 탭 || 책.insertSheet(이름, 책.getSheets().length);
+}
+function 적기(탭, 줄들, 머리줄 = []) {
+  // 셋째 줄부터 적는다. 3-2가 날짜로 바뀌지 않게 글로 적는다
+  const 너비 = Math.max(...줄들.map((l) => l.length)),
+    자리 = 탭.getRange(3, 1, 줄들.length, 너비);
+  탭.getRange(1, 1).setValue(목록머리);
+  자리.setNumberFormat("@");
+  자리.setValues(줄들.map((l) => Array.from({ length: 너비 }, (_, q) => String(l[q] ?? ""))));
+  for (const y of 머리줄)
+    탭.getRange(y + 3, 1, 1, Math.max(줄들[y].length, 1))
+      .setFontWeight("bold")
+      .setBackground("#e2ecf3");
+}
+
+const 탭표 = (시트) => 시트표(시트.getDataRange().getDisplayValues());
+function 열린표() {
+  // 지금 열어 둔 탭을 읽는다. 매크로가 적은 결과 탭이면 말만 한다
+  const 시트 = SpreadsheetApp.getActiveSheet(),
+    ui = SpreadsheetApp.getUi();
+  if (못볼탭.includes(시트.getName()) && 내가만든(시트)) return void ui.alert("선생님들이 적은 내용이 있는 탭을 연 다음에 눌러 주세요.");
+  return 탭표(시트) || void ui.alert("표를 찾지 못했습니다. 맨 위에 「학년」, 「이름」 같은 칸 이름이 있고, 그 아래에 내용이 있어야 합니다.");
+}
+function 사람들(r) {
+  // 줄마다 누구인지. 이름 칸이 없으면 반으로 본다
+  const 급 = 시트학급(r.칸),
+    이 = r.칸.findIndex((k) => 이름꼴.test(k)),
+    답 = r.줄.map((z) => {
+      const g = 급(z);
+      return { z, 글: 이 >= 0 ? z.값[이] : "", 이름: 이 >= 0 ? 민(z.값[이]) : "", 급: g?.[1] ? g.join("-") : "" };
+    });
+  return 답.filter((p) => (이 >= 0 ? p.이름 : p.급));
+}
+
+function countAll() {
+  const 시트 = SpreadsheetApp.getActiveSheet(),
+    ui = SpreadsheetApp.getUi(),
+    r = 열린표();
+  if (!r) return;
+  const { 줄들, 머리줄 } = 통계줄들(r, 시트.getName());
+  const 탭 = 결과탭(통계탭);
+  if (!탭) return;
+  적기(탭, 줄들, 머리줄);
+  탭.setColumnWidth(1, 270);
+  SpreadsheetApp.getActive().setActiveSheet(탭);
+  ui.alert(`${r.줄.length}줄을 세어서, 「${통계탭}」 탭에 적었습니다. 맨 위의 빠진 반과 빈칸부터 봐 주세요.`);
+}
+
+function mergeTabs() {
+  const ui = SpreadsheetApp.getUi(),
+    열쇠 = (칸) => {
+      const 본 = {};
+      return 칸.map((k, q) => {
+        let m = 민(k) || `${q + 1}번째 칸`;
+        if (/^(성명|학생명|학생이름)$/.test(m)) m = "이름";
+        본[m] = (본[m] || 0) + 1;
+        return 본[m] > 1 ? m + 본[m] : m;
+      });
+    };
+  const 책 = SpreadsheetApp.getActive(),
+    탭들 = 책
+      .getSheets()
+      .filter((s) => !s.isSheetHidden() && !내가만든(s))
+      .map((s) => {
+        const r = 시트표(s.getDataRange().getDisplayValues());
+        return { 이름: s.getName(), r, 열: r ? 열쇠(r.칸) : [] };
+      });
+  const 닮 = (a, b) =>
+      a.r && b.r && a.열.filter((k) => b.열.includes(k)).length * 2 >= Math.max(a.r.칸.filter(Boolean).length, b.r.칸.filter(Boolean).length),
+    바탕 = 탭들.slice().sort((a, b) => 탭들.filter((t) => 닮(b, t)).length - 탭들.filter((t) => 닮(a, t)).length)[0],
+    쓸 = 탭들.filter((t) => 바탕 && 닮(바탕, t)),
+    뺀 = 탭들.filter((t) => !쓸.includes(t));
+  if (쓸.length < 2) return ui.alert("합칠 탭을 두 개보다 적게 찾았습니다. 칸 이름이 비슷한 탭이 두 개는 있어야 합니다.");
+  const 뺀말 = 뺀.length ? `\n\n칸 이름이 다르거나 비어 있어서 빼는 탭: ${뺀.map((t) => t.이름).join(", ")}` : "";
+  if (
+    ui.alert("여러 탭 한 장으로 합치기", `탭 ${쓸.length}개를 합칠까요?\n${쓸.map((t) => t.이름).join(", ")}${뺀말}`, ui.ButtonSet.YES_NO) !==
+    ui.Button.YES
+  )
+    return;
+  const 칸들 = new Map();
+  for (const t of [바탕, ...쓸])
+    t.열.forEach((k, q) => {
+      if (!칸들.has(k) && (t.r.칸[q] || t.r.줄.some((z) => z.값[q]))) 칸들.set(k, t.r.칸[q] || k);
+    }); // 바탕 탭의 칸 차례대로
+  const 줄들 = [
+      ["온 탭", ...칸들.values()],
+      ...쓸.flatMap((t) => t.r.줄.map((z) => [t.이름, ...[...칸들.keys()].map((k) => z.값[t.열.indexOf(k)] || "")])),
+    ],
+    뺀줄 = 쓸.reduce((n, t) => n + t.r.뺀.length, 0);
+  const 탭 = 결과탭(합친탭);
+  if (!탭) return;
+  적기(탭, 줄들, [0]);
+  책.setActiveSheet(탭);
+  ui.alert(
+    `탭 ${쓸.length}개, ${줄들.length - 1}줄을 「${합친탭}」 탭에 모았습니다.${뺀줄 ? `\n합계나 예시로 보이는 ${뺀줄}줄은 뺐습니다.` : ""}${뺀말}\n\n이 탭에서 「한 번에 통계 내기」를 누르시면 됩니다.`,
+  );
+}
+
+function findMissing() {
+  // 전체 명단 탭과 견주어 안 낸 사람을 찾는다
+  const 책 = SpreadsheetApp.getActive(),
+    시트 = SpreadsheetApp.getActiveSheet(),
+    ui = SpreadsheetApp.getUi(),
+    r = 열린표();
+  if (!r) return;
+  const 후보 = 책.getSheets().filter((s) => s.getName() !== 시트.getName() && !s.isSheetHidden() && !내가만든(s)),
+    짐작 = 후보.find((s) => /명단|명렬|교직원|전체/.test(s.getName()));
+  let 명단탭 = null;
+  if (!후보.length) return ui.alert("전체 명단이 적힌 탭이 하나 더 있어야 합니다. 새 탭에 명단을 붙여 넣고, 다시 이 탭을 열어 눌러 주세요.");
+  if (짐작) {
+    const 답 = ui.alert(
+      "안 낸 사람 찾기",
+      `「${시트.getName()}」 탭에 낸 분들을, 「${짐작.getName()}」 탭의 전체 명단과 견줄까요?`,
+      ui.ButtonSet.YES_NO,
+    );
+    if (답 === ui.Button.YES) 명단탭 = 짐작;
+    else if (답 !== ui.Button.NO) return;
+  }
+  if (!명단탭) {
+    const 답 = ui.prompt(
+      "안 낸 사람 찾기",
+      `전체 명단이 적힌 탭의 이름을 적어 주세요.\n${후보.map((s) => s.getName()).join(", ")}`,
+      ui.ButtonSet.OK_CANCEL,
+    );
+    if (답.getSelectedButton() !== ui.Button.OK) return;
+    명단탭 = 후보.find((s) => 민(s.getName()) === 민(답.getResponseText()));
+    if (!명단탭) return ui.alert("그런 이름의 탭이 없습니다. 아래에 보이는 탭 이름을 그대로 적어 주세요.");
+  }
+  const m = 탭표(명단탭),
+    낸 = 사람들(r),
+    모두 = m ? 사람들(m) : [];
+  if (!낸.length || !모두.length) return ui.alert("두 탭에 모두 「이름」이나 「반」 칸이 있어야 견줄 수 있습니다.");
+  const 이름씀 = 낸.some((p) => p.이름) && 모두.some((p) => p.이름),
+    급씀 = !이름씀 || [낸, 모두].every((l) => l.filter((p) => p.급).length > l.length / 2),
+    열 = (p) => [급씀 ? p.급 : "", 이름씀 ? p.이름 : ""].join("|"),
+    묶 = (l) => {
+      const 통 = new Map();
+      for (const p of l) 통.set(열(p), [...(통.get(열(p)) || []), p]);
+      return 통;
+    };
+  const a = 묶(낸),
+    b = 묶(모두),
+    없 = [],
+    헷 = [],
+    줄 = (p) => [p.급, 이름씀 ? p.글 : "", `${p.z.번호}번째 줄`];
+  for (const [k, l] of b)
+    if (!a.has(k)) 없.push(...(이름씀 ? l : l.slice(0, 1)));
+    else if (이름씀 && l.length > a.get(k).length) 헷.push(...l);
+  const 딴 = [...a].filter(([k]) => !b.has(k)).flatMap(([, l]) => l),
+    줄들 = [["안 낸 사람", `${없.length}`, "명단의 줄"], ...없.map(줄)],
+    머리줄 = [0],
+    더 = (제목, l) => {
+      if (l.length) {
+        줄들.push([""]);
+        머리줄.push(줄들.length);
+        줄들.push([제목, `${l.length}`, "줄"], ...l.map(줄));
+      }
+    };
+  더("명단에 같은 이름이 여럿이라 직접 봐 주세요", 헷);
+  더("냈지만 명단에 없는 이름(잘못 적었을 수 있음)", 딴);
+  const 탭 = 결과탭("안 낸 사람");
+  if (!탭) return;
+  적기(탭, 줄들, 머리줄);
+  탭.setColumnWidth(1, 270);
+  책.setActiveSheet(탭);
+  ui.alert(
+    `명단 ${모두.length}줄 가운데 ${없.length}${이름씀 ? "명이" : "반이"} 안 냈습니다.${딴.length ? `\n명단에 없는 이름이 적힌 줄이 ${딴.length}개 있습니다. 잘못 적은 것일 수 있으니 봐 주세요.` : ""}`,
+  );
+}
+
+function keepLast() {
+  // 두 번 낸 것은 마지막(더 아래) 줄만 남긴 새 탭을 만든다. 원래 탭은 그대로 둔다
+  const 책 = SpreadsheetApp.getActive(),
+    ui = SpreadsheetApp.getUi(),
+    r = 열린표();
+  if (!r) return;
+  const 사람 = 사람들(r);
+  if (!사람.length) return ui.alert("「이름」이나 「반」 칸이 있어야 누가 두 번 냈는지 압니다.");
+  const 끝 = new Map();
+  for (const p of 사람) 끝.set(p.급 + "|" + p.이름, p.z);
+  const 뺄 = 사람.filter((p) => 끝.get(p.급 + "|" + p.이름) !== p.z).map((p) => p.z);
+  if (!뺄.length) return ui.alert("두 번 낸 것이 없습니다.");
+  const 탭 = 결과탭("마지막 것만");
+  if (!탭) return;
+  적기(탭, [r.칸, ...r.줄.filter((z) => !뺄.includes(z)).map((z) => z.값)], [0]);
+  책.setActiveSheet(탭);
+  ui.alert(
+    `두 번 낸 것 가운데 먼저 낸 ${뺄.length}줄을 뺐습니다. 원래 탭의 ${뺄.map((z) => z.번호).join(", ")}번째 줄입니다.${사람.some((p) => p.급) ? "" : "\n반이 적혀 있지 않아 이름만 보고 골랐습니다. 이름이 같은 다른 분이 있는지 봐 주세요."}`,
+  );
+}
+
+function timetable() {
+  // 날짜는 아래로, 교시는 옆으로 펼친다
+  const 책 = SpreadsheetApp.getActive(),
+    시트 = SpreadsheetApp.getActiveSheet(),
+    ui = SpreadsheetApp.getUi(),
+    읽음 = 못볼탭.includes(시트.getName()) ? null : readSheet(시트.getDataRange().getDisplayValues());
+  if (!읽음 || 읽음.고.펼침 || 읽음.고.때 < 0) return ui.alert("날짜 칸과 시간 칸이 따로 있는 탭을 연 다음에 눌러 주세요.");
+  const { r, 고 } = 읽음,
+    이 = r.칸.findIndex((k) => /이름|성명|교사|수업자|선생님|신청자|담당|학급|^반$/.test(k)),
+    날통 = new Map(),
+    때통 = new Map(),
+    칸통 = new Map(),
+    못 = [];
+  for (const z of r.줄) {
+    const v = (q) => (q >= 0 ? z.값[q] || "" : ""),
+      날 = 날들(v(고.날)),
+      때 = 때들(고.끝 >= 0 && v(고.끝) ? `${v(고.때)}~${v(고.끝)}` : v(고.때), r.칸[고.때]);
+    if (!날.length || !때.length) {
+      못.push(z);
+      continue;
+    }
+    for (const d of 날)
+      for (const t of 때)
+        for (const [차, 글] of t.종류 === "교시"
+          ? Array.from({ length: t.b - t.a }, (_, n) => [t.a + n, `${t.a + n}교시`])
+          : t.종류 === "시각"
+            ? [[1000 + t.a, 분글(t.a)]]
+            : [[9000, t.a]]) {
+          const a = d.요일 ? 9000 + 요일들.indexOf(d.요일) : d.월 * 100 + d.일,
+            k = a + "|" + 글;
+          날통.set(a, d.요일 ? d.요일 + "요일" : `${d.월}월 ${d.일}일`);
+          때통.set(글, 차);
+          칸통.set(k, [...(칸통.get(k) || []), (v(이) || `${z.번호}째 줄`) + (v(고.같) ? `(${v(고.같)})` : "")]);
+        }
+  }
+  if (!칸통.size) return ui.alert("날짜와 시간을 읽지 못했습니다.");
+  const 때 = [...때통].sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0], "ko")).map((x) => x[0]),
+    줄들 = [
+      ["날짜", ...때],
+      ...[...날통].sort((a, b) => a[0] - b[0]).map(([a, 글]) => [글, ...때.map((t) => (칸통.get(a + "|" + t) || []).join("\n"))]),
+    ];
+  if (못.length) 줄들.push([""], ["읽지 못한 줄", 못.map((z) => z.번호).join(", ")]);
+  const 탭 = 결과탭("시간표");
+  if (!탭) return;
+  적기(탭, 줄들, [0]);
+  때.forEach((_, q) => 탭.setColumnWidth(q + 2, 150));
+  책.setActiveSheet(탭);
+  ui.alert(
+    "「시간표」 탭에 펼쳤습니다. 한 칸에 두 분이 있으면 같은 시간입니다." +
+      (못.length ? `\n날짜나 시간을 읽지 못한 줄이 ${못.length}개 있어, 맨 아래에 적었습니다.` : ""),
+  );
+}
+
+function splitTabs() {
+  // 고른 칸의 답마다 탭을 하나씩 만든다
+  const 책 = SpreadsheetApp.getActive(),
+    ui = SpreadsheetApp.getUi(),
+    r = 열린표();
+  if (!r) return;
+  const 급 = 시트학급(r.칸),
+    통 = (f) => {
+      const m = new Map();
+      for (const z of r.줄) {
+        const g = 급(z),
+          k = g && f(g);
+        if (k) m.set(k, { 답: k, 줄: [...(m.get(k)?.줄 || []), z] });
+      }
+      return [...m.values()].sort((a, b) => a.답.localeCompare(b.답, "ko", { numeric: true }));
+    };
+  const 고를 = [
+    { 이름: "학년", 답들: 통((g) => `${g[0]}학년`) },
+    { 이름: "학년과 반", 답들: 통((g) => g[1] && `${g[0]}-${g[1]}`) },
+    ...시트통계(r).묶음.filter((m) => m.답들),
+  ].filter((m) => m.답들.length > 1 && m.답들.length <= 40);
+  if (!고를.length) return ui.alert("나눌 만한 칸을 찾지 못했습니다. 부서나 학년처럼 같은 답이 여러 번 나오는 칸이 있어야 합니다.");
+  const 답 = ui.prompt(
+    "답마다 탭으로 나누기",
+    `무엇으로 나눌까요? 번호를 적어 주세요.\n${고를.map((m, q) => `${q + 1}. ${m.이름} (탭 ${m.답들.length}개)`).join("\n")}`,
+    ui.ButtonSet.OK_CANCEL,
+  );
+  if (답.getSelectedButton() !== ui.Button.OK) return;
+  const 말 = 다듬(답.getResponseText()),
+    쓸 = 고를[+말.replace(/\D/g, "") - 1] || 고를.find((m) => 민(m.이름) === 민(말));
+  if (!쓸) return ui.alert("번호를 다시 적어 주세요.");
+  const 처음 = SpreadsheetApp.getActiveSheet();
+  for (const x of 쓸.답들) {
+    const 탭 = 결과탭(("나눔 " + x.답).replace(/[[\]*?/\\:]/g, " ").slice(0, 60));
+    if (!탭) return;
+    적기(탭, [r.칸, ...x.줄.map((z) => z.값)], [0]);
+  }
+  const 든 = new Set(쓸.답들.flatMap((x) => x.줄)),
+    빠 = r.줄.filter((z) => !든.has(z));
+  책.setActiveSheet(처음);
+  ui.alert(
+    `「${쓸.이름}」에 따라 탭 ${쓸.답들.length}개를 만들었습니다.${빠.length ? `\n칸이 비어 있어 어디에도 넣지 못한 줄: ${빠.map((z) => z.번호).join(", ")}` : ""}`,
+  );
+}
+
+function maskNames() {
+  // 붙여 두거나 나눠 줄 때 쓸 표. 이름은 첫 글자만 남기고, 연락처와 비고 칸은 뺀다
+  const 책 = SpreadsheetApp.getActive(),
+    ui = SpreadsheetApp.getUi(),
+    r = 열린표();
+  if (!r) return;
+  const 이름칸 = r.칸.map((k, q) => q).filter((q) => /이름|성명|학생명|교사명|수업자|신청자|담당|선생님|보호자/.test(r.칸[q]) && !뺄꼴.test(r.칸[q])),
+    남 = r.칸.map((k, q) => q).filter((q) => !뺄꼴.test(r.칸[q])),
+    뺀 = r.칸.filter((k) => 뺄꼴.test(k));
+  if (!이름칸.length) return ui.alert("「이름」 칸을 찾지 못했습니다.");
+  const 가림 = (t) => [...t].map((c, n) => (n && c !== " " ? "○" : c)).join(""),
+    모든 = [...new Set(r.줄.flatMap((z) => 이름칸.map((q) => z.값[q])).filter((t) => t.length > 1))].sort((a, b) => b.length - a.length),
+    탭 = 결과탭("이름 가린 표");
+  if (!탭) return;
+  적기(
+    탭,
+    [
+      남.map((q) => r.칸[q]),
+      ...r.줄.map((z) => 남.map((q) => (이름칸.includes(q) ? 가림(z.값[q]) : 모든.reduce((t, n) => t.split(n).join(가림(n)), z.값[q])))),
+    ],
+    [0],
+  );
+  책.setActiveSheet(탭);
+  ui.alert(
+    `이름은 첫 글자만 남겼습니다.${뺀.length ? `\n뺀 칸: ${뺀.join(", ")}` : ""}\n나눠 주기 전에, 이 탭만 따로 내려받거나 인쇄하세요. 시트를 통째로 나누면 원래 탭도 같이 갑니다.`,
+  );
+}
+
+function cleanUp() {
+  const 책 = SpreadsheetApp.getActive(),
+    ui = SpreadsheetApp.getUi(),
+    탭들 = 책.getSheets().filter(내가만든);
+  if (
+    탭들.length &&
+    ui.alert(
+      "매크로가 만든 것 지우기",
+      `이 탭들을 지우고, 겹침 표시도 지울까요? 선생님이 만든 탭은 그대로 둡니다.\n${탭들.map((t) => t.getName()).join(", ")}`,
+      ui.ButtonSet.YES_NO,
+    ) !== ui.Button.YES
+  )
+    return;
+  clearMarks();
+  탭들.forEach((t) => 책.deleteSheet(t));
+}
+
+function readSheet(글) {
+  // 칸 이름이 있는 줄을 찾는다. 위에 제목이나 안내가 있어도 된다
+  for (let y = 0; y < Math.min(글.length, 12); y++) {
+    if (글[y].filter(Boolean).length < 2) continue;
+    const r = {
+        칸: 글[y].map(다듬),
+        줄: 글
+          .slice(y + 1)
+          .map((값, q) => ({ 값: 값.map(다듬), 번호: y + q + 2 }))
+          .filter((z) => z.값.some(Boolean)),
+      },
+      고 = 때칸보기(r);
+    if (r.줄.length > 1 && (고.날 >= 0 || 고.펼침)) return { r, 고 };
+  }
+  return null;
+}
+
+function findOverlap() {
+  const 책 = SpreadsheetApp.getActive(),
+    시트 = SpreadsheetApp.getActiveSheet(),
+    ui = SpreadsheetApp.getUi();
+  if (못볼탭.includes(시트.getName()) && 내가만든(시트)) return ui.alert("이름과 날짜가 적힌 탭을 연 다음에 눌러 주세요.");
+  const 읽음 = readSheet(시트.getDataRange().getDisplayValues());
+  if (!읽음) return ui.alert("날짜가 적힌 칸을 찾지 못했습니다. 맨 위에 「날짜」나 「일시」 같은 칸 이름이 있어야 합니다.");
+  const { r, 고 } = 읽음,
+    칸 = r.칸;
+  if (고.같 >= 0) {
+    const 답 = ui.alert(
+      "겹치는 때 찾기",
+      `「${칸[고.같]}」이(가) 같을 때만 찾을까요?\n「아니요」를 누르면, 날짜와 시간만 겹쳐도 찾습니다.`,
+      ui.ButtonSet.YES_NO,
+    );
+    if (답 === ui.Button.NO) 고.같 = -1;
+    else if (답 !== ui.Button.YES) return;
+  } // 창을 그냥 닫으면 아무것도 하지 않는다
+  const x = 겹침찾기(r, 고),
+    이름 = 칸.findIndex((k) => /이름|성명|교사|수업자|선생님|신청자|담당/.test(k)),
+    누구 = (z) => (이름 >= 0 && z.값[이름]) || `${z.번호}째 줄`,
+    줄번호 = [...new Set(x.묶음.flatMap((m) => m.줄들.map((z) => z.번호)))];
+  clearMarks();
+  const 볼칸 = (고.펼침 || [고.날, 고.때, 고.끝, 고.같]).filter((q) => q >= 0);
+  if (줄번호.length)
+    시트.setConditionalFormatRules([
+      ...시트.getConditionalFormatRules(),
+      SpreadsheetApp.newConditionalFormatRule()
+        .whenFormulaSatisfied(표시식)
+        .setBackground("#ffd9a8")
+        .setRanges(
+          고.펼침
+            ? 줄번호.map((n) => 시트.getRange(n, 볼칸[0] + 1, 1, 볼칸.at(-1) - 볼칸[0] + 1))
+            : 줄번호.flatMap((n) => 볼칸.map((q) => 시트.getRange(n, q + 1))),
+        )
+        .build(),
+    ]);
+  const 줄들 = [
+    ["날짜", "때", "같은 곳", "겹친 수", "누구", "줄 번호"],
+    ...x.묶음.map((m) => [m.날, m.때, m.같, m.줄들.length, m.줄들.map(누구).join(", "), m.줄들.map((z) => z.번호).join(", ")]),
+  ];
+  if (x.못읽음.length)
+    줄들.push(
+      ["", "", "", "", "", ""],
+      ["읽지 못한 줄", "", "", x.못읽음.length, x.못읽음.map(누구).join(", "), x.못읽음.map((z) => z.번호).join(", ")],
+    );
+  for (const t of x.섞임) 줄들.push(["견주지 못함", "", "", "", t, ""]);
+  const 탭 = 결과탭(목록탭);
+  if (!탭) return;
+  적기(탭, 줄들, [0]);
+  [140, 110, 110, 70, 330, 110].forEach((폭, q) => 탭.setColumnWidth(q + 1, 폭));
+  탭.getRange(3, 5, 줄들.length, 1).setWrap(true); // 저절로 맞추면 한글 이름이 잘린다
+  책.setActiveSheet(줄들.length > 1 ? 탭 : 시트);
+  ui.alert(
+    (x.묶음.length ? `${x.묶음.length}번 겹칩니다. 겹친 칸에 색을 칠하고, 「${목록탭}」 탭에 적었습니다.` : "겹치는 때가 없습니다.") +
+      (x.못읽음.length
+        ? `\n\n날짜나 시간을 읽지 못한 줄이 ${x.못읽음.length}개 있습니다. 「${목록탭}」 탭의 맨 아래에 적었으니, 그 줄은 직접 봐 주세요.`
+        : "") +
+      (x.섞임.length ? "\n\n적는 법이 서로 달라 견주지 못한 것도 있습니다. 같은 탭에 적었습니다." : ""),
+  );
+}
+
+function clearMarks() {
+  for (const 시트 of SpreadsheetApp.getActive().getSheets()) {
+    const 원 = 시트.getConditionalFormatRules(),
+      남 = 원.filter((g) => !(g.getBooleanCondition() && String(g.getBooleanCondition().getCriteriaValues()[0]) === 표시식));
+    if (남.length < 원.length) 시트.setConditionalFormatRules(남);
+  }
+}
+
+// ---------- 날짜와 시간 읽기 (취합판과 같은 코드) ----------
+// 제각각 적은 날짜와 시간을 읽어서 겹치는 줄을 찾는다. 읽지 못한 줄은 넘기지 않고 따로 알린다
+const 요일들 = "일월화수목금토",
+  빼는답 = /^(x|×|✕|no|n|불가|불가능|안\s*됨|안\s*돼요|어려움|미참석|불참|없음|-)$/i;
+const 때들 = (글, 머리 = "") => {
+  // [{ 종류: "교시" | "시각" | "이름", a, b }] 끝(b)은 들어가지 않는다. 시각은 분으로 센다
+  let t = 다듬(글).replace(/[∼〜～–—]/g, "~"),
+    답 = [];
+  if (!t) return 답;
+  if (/교시/.test(머리) && /^\d(\s*[~,·\-]\s*\d)*$/.test(t)) t += "교시";
+  t = t.replace(/교시\s*([~\-,·]|부터)\s*(?=\d\s*(교시|[~\-,·]\s*\d))/g, (_, k) => (k === "부터" ? "~" : k));
+  t = t.replace(/(\d(?:\s*[~,·\-]\s*\d)*)\s*교시/g, (_, s) => {
+    for (const k of s.split(/[,·]/)) {
+      const [a, b = a] = k.split(/[~\-]/).map(Number);
+      if (a && b >= a) 답.push({ 종류: "교시", a, b: b + 1 });
+    }
+    return " ";
+  });
+  t = t
+    .replace(/(20)?\d\d\s*[-./년]\s*\d{1,2}\s*[-./월]\s*\d{1,2}(?!\d|:)\s*일?|\d{1,2}\s*월\s*\d{1,2}\s*일?|\d{1,2}\s*[./]\s*\d{1,2}(?!\d)\.?/g, " ")
+    .replace(/(\d{1,2})\s*[~\-]\s*(\d{1,2})\s*시(?!간)/g, "$1시~$2시");
+  const 하나 = "(오전|오후|낮|저녁)?\\s*(\\d{1,2})\\s*(?::\\s*(\\d{2})(?::\\d{2})?|시(?!간)\\s*(?:(\\d{1,2})\\s*분|(반))?)",
+    분 = (때, h, m1, m2, 반, 앞) => {
+      h = +h;
+      if (h > 24) return null;
+      if ((때 === "오후" || 때 === "저녁" || 때 === "낮") && h < 12 && !(때 === "낮" && h > 9)) h += 12;
+      else if (때 === "오전" && h === 12) h = 0;
+      else if (!때 && h > 0 && h < 8) h += 12;
+      let v = h * 60 + (+m1 || +m2 || (반 ? 30 : 0));
+      if (앞 != null && v < 앞 && v + 720 <= 1440) v += 720;
+      return v;
+    };
+  for (const m of t.matchAll(new RegExp(하나 + "(?:\\s*(?:~|-|부터)\\s*" + 하나 + ")?", "g"))) {
+    const a = 분(m[1], m[2], m[3], m[4], m[5]);
+    if (a == null) continue;
+    const b = m[7] ? 분(m[6], m[7], m[8], m[9], m[10], a) : null;
+    답.push({ 종류: "시각", a, b: b > a ? b : a + 1, 끝모름: !(b > a) });
+  }
+  if (!답.length)
+    for (const [k, 꼴] of [
+      ["아침 활동", /아침|등교\s*시간/],
+      ["중간 놀이", /중간\s*놀이|중간\s*활동/],
+      ["점심시간", /점심|중식/],
+      ["방과 후", /방과\s*후/],
+      ["오전", /오전/],
+      ["오후", /오후/],
+    ])
+      if (꼴.test(t)) {
+        답.push({ 종류: "이름", a: k, b: k });
+        break;
+      }
+  return 답;
+};
+const 날들 = (글) => {
+  // [{ 해, 월, 일 } | { 요일 }] 「4월 7일~9일」은 사흘로 편다
+  const 답 = [],
+    넣 = (해, 월, 일) => {
+      if (월 >= 1 && 월 <= 12 && 일 >= 1 && 일 <= new Date(해 || 2028, 월, 0).getDate())
+        답.push({ 해: 해 ? (해 < 100 ? 2000 + +해 : +해) : null, 월: +월, 일: +일 });
+    };
+  let t = 다듬(글)
+      .replace(/[∼〜～–—]/g, "~")
+      .replace(/\([월화수목금토일](요일)?\)/g, " ")
+      .replace(/\d{1,2}\s*:\s*\d{2}(:\d{2})?/g, " ")
+      .replace(/\d(\s*[~,·\-]\s*\d)*\s*교시/g, " ")
+      .replace(/\d{1,2}\s*시(\s*\d{1,2}\s*분)?/g, " "),
+    남 = t;
+  for (const m of t.matchAll(
+    /(?<!\d)(?:(20\d\d|\d\d)\s*[-./년]\s*)?(\d{1,2})\s*([-./월])\s*(\d{1,2})(?!\d)\s*[.일]?((?:\s*[~,·]\s*(?:\d{1,2}\s*[./월]\s*)?\d{1,2}\s*일?(?!\d|\s*[./월]\s*\d))*)/g,
+  )) {
+    남 = 남.replace(m[0], " ");
+    const 해 = m[1] ? +m[1] : null;
+    let 월 = +m[2],
+      일 = +m[4];
+    if (m[3] === "-" && !m[1] && 일 > 31) continue;
+    넣(해, 월, 일);
+    for (const n of m[5].matchAll(/([~,·])\s*(?:(\d{1,2})\s*[./월]\s*)?(\d{1,2})/g)) {
+      const 새월 = n[2] ? +n[2] : 월,
+        새일 = +n[3];
+      if (n[1] === "~")
+        for (
+          let d = new Date(해 || 2028, 월 - 1, 일 + 1), q = 0;
+          q < 31 && (d.getMonth() + 1 < 새월 || (d.getMonth() + 1 === 새월 && d.getDate() <= 새일));
+          d.setDate(d.getDate() + 1), q++
+        )
+          넣(해, d.getMonth() + 1, d.getDate());
+      else 넣(해, 새월, 새일);
+      월 = 새월;
+      일 = 새일;
+    }
+  }
+  if (!답.length) for (const m of 남.matchAll(/(?<![가-힣\d])([월화수목금토일])(?:요일)?(?=$|[^가-힣])/g)) 답.push({ 요일: m[1] });
+  if (!답.length) {
+    const m = 남.match(/^\s*([월화수목금]{2,5})\s*$/);
+    if (m) for (const c of m[1]) 답.push({ 요일: c });
+  }
+  return 답;
+};
+const 분글 = (v) => `${(v / 60) | 0}:${String(v % 60).padStart(2, "0")}`;
+function 때칸보기(r) {
+  // 어느 칸에 날짜와 시간이 있는지 미리 골라 둔다
+  const 칸 = r.칸,
+    몫 = (f) =>
+      칸.map((k, q) => {
+        const v = r.줄.map((z) => z.값[q]).filter(Boolean);
+        return v.length ? v.filter((x) => f(x, k)).length / v.length : 0;
+      }),
+    날 = 몫((v) => 날들(v).length),
+    때 = 몫((v, k) => 때들(v, k).length),
+    고 = (l, 꼴, 문) => {
+      const h = l.map((n, q) => (n >= 문 ? n + (꼴.test(칸[q]) ? 1 : 0) : 0)),
+        m = Math.max(...h, 0);
+      return m ? h.indexOf(m) : -1;
+    };
+  const 펼침 = 칸.map((k, q) => ((날들(k).length || 때들(k).length) && r.줄.some((z) => z.값[q]) ? q : -1)).filter((q) => q >= 0);
+  if (펼침.length > 1) return { 펼침, 날: -1, 때: -1, 끝: -1, 같: -1 };
+  const a = 고(날, /날짜|일자|일시|날|요일|월일/, 0.5),
+    b = 고(때, /시간|시각|교시|일시|시작/, 0.5),
+    끝 = b >= 0 && /시작/.test(칸[b]) ? 칸.findIndex((k, q) => q !== b && /종료|끝|마치/.test(k) && 때[q] >= 0.5) : -1;
+  return { 펼침: null, 날: a, 때: b, 끝, 같: 칸.findIndex((k, q) => q !== a && q !== b && /장소|특별실|교실|실명|강당|차량|버스|공간|시설/.test(k)) };
+}
+function 겹침찾기(r, 고른) {
+  // { 묶음: [{ 날, 때, 같, 줄들 }], 못읽음: [줄], 섞임: [글], 읽은 }
+  const 칸 = r.칸,
+    못읽음 = [],
+    섞임 = [],
+    일들 = [];
+  for (const z of r.줄) {
+    const v = (q) => (q >= 0 ? z.값[q] || "" : ""),
+      같 = 고른.같 >= 0 ? 민(v(고른.같)) : "";
+    if (고른.같 >= 0 && !같) continue;
+    const 짝 = [];
+    if (고른.펼침) {
+      for (const q of 고른.펼침) if (v(q) && !빼는답.test(v(q))) 짝.push([날들(칸[q]), 때들(칸[q]).length ? 때들(칸[q]) : 때들(v(q), 칸[q]), true]);
+      if (!짝.length) continue;
+    } else {
+      const 때글 = 고른.끝 >= 0 && v(고른.끝) ? `${v(고른.때)}~${v(고른.끝)}` : v(고른.때);
+      if (!v(고른.날) && !때글) continue;
+      짝.push([고른.날 >= 0 ? 날들(v(고른.날)) : [], 고른.때 >= 0 ? 때들(때글, 칸[고른.때]) : [], false]);
+    }
+    for (const [날, 때, 펼] of 짝) {
+      if ((고른.날 >= 0 && !날.length) || (고른.때 >= 0 && !때.length) || (펼 && !날.length && !때.length)) {
+        if (못읽음.at(-1) !== z) 못읽음.push(z);
+        continue;
+      }
+      for (const d of 날.length ? 날 : [null]) for (const t of 때.length ? 때 : [null]) 일들.push({ z, 같, 같글: v(고른.같), d, t });
+    }
+  }
+  const 해들 = [...new Set(일들.map((e) => e.d?.해).filter(Boolean))];
+  if (해들.length > 1 && 일들.some((e) => e.d?.월 && !e.d.해)) 섞임.push("해를 적은 줄과 안 적은 줄");
+  if (일들.some((e) => e.d?.요일) && 일들.some((e) => e.d?.월)) 섞임.push("날짜로 적은 줄과 요일로 적은 줄");
+  const 한날 = new Map();
+  for (const e of 일들)
+    if (e.t) {
+      const k = [e.d?.월, e.d?.일, e.d?.요일, e.같].join("|");
+      if (!한날.has(k)) 한날.set(k, new Map());
+      한날.get(k).set(e.t.종류, e.z);
+    }
+  const 종 = new Set([...한날.values()].filter((m) => m.size > 1 && new Set(m.values()).size > 1).flatMap((m) => [...m.keys()]));
+  if (종.size) 섞임.push([...종].map((k) => ({ 교시: "교시로", 시각: "시각으로", 이름: "「점심시간」처럼" })[k] + " 적은 줄").join("과 ")); // 같은 날 같은 곳에서 적는 법이 다를 때만 알린다
+  const 통 = new Map(),
+    날열쇠 = (d) =>
+      !d
+        ? ""
+        : d.요일
+          ? "9" + 요일들.indexOf(d.요일)
+          : `${해들.length > 1 ? d.해 || "0000" : ""}${String(d.월).padStart(2, "0")}${String(d.일).padStart(2, "0")}`,
+    날글 = (d) =>
+      !d
+        ? ""
+        : d.요일
+          ? d.요일 + "요일"
+          : `${해들.length > 1 && d.해 ? d.해 + "년 " : ""}${d.월}월 ${d.일}일${d.해 || 해들.length === 1 ? `(${요일들[new Date(d.해 || 해들[0], d.월 - 1, d.일).getDay()]})` : ""}`;
+  for (const e of 일들) {
+    const k = [날열쇠(e.d), e.t?.종류 || "", e.t?.종류 === "이름" ? e.t.a : "", e.같].join("|");
+    if (!통.has(k)) 통.set(k, []);
+    통.get(k).push(e);
+  }
+  const 묶음 = [];
+  for (const [k, l] of 통) {
+    const 종류 = l[0].t?.종류,
+      담 = (때, 것, 앞) => {
+        const 줄들 = [...new Set(것.map((e) => e.z))];
+        if (줄들.length > 1) 묶음.push({ 차례: k.split("|")[0] + String(앞).padStart(5, "0"), 날: 날글(것[0].d), 때, 같: 것[0].같글, 줄들 });
+      };
+    if (종류 !== "교시" && 종류 !== "시각") {
+      담(l[0].t?.a || "", l, 0);
+      continue;
+    }
+    const 점 = [...new Set(l.flatMap((e) => [e.t.a, e.t.b]))].sort((a, b) => a - b);
+    let 앞 = null;
+    const 토막 = [];
+    for (let q = 0; q < 점.length - 1; q++) {
+      const 것 = l.filter((e) => e.t.a <= 점[q] && e.t.b > 점[q]),
+        열 = [...new Set(것.map((e) => r.줄.indexOf(e.z)))].sort().join();
+      if (앞 && 앞.열 === 열 && 앞.b === 점[q]) 앞.b = 점[q + 1];
+      else 토막.push((앞 = { a: 점[q], b: 점[q + 1], 것, 열 }));
+    }
+    for (const x of 토막)
+      if (x.것.length > 1)
+        담(
+          종류 === "교시" ? (x.b - x.a > 1 ? `${x.a}~${x.b - 1}교시` : `${x.a}교시`) : x.b - x.a > 1 ? `${분글(x.a)}~${분글(x.b)}` : 분글(x.a),
+          x.것,
+          x.a,
+        );
+  }
+  return {
+    묶음: 묶음.sort((a, b) => a.차례.localeCompare(b.차례) || a.같.localeCompare(b.같, "ko")),
+    못읽음,
+    섞임,
+    읽은: new Set(일들.map((e) => e.z)).size,
+  };
+}
+// ---------- 시트 한 장을 통째로 세기 (매크로와 연습용 시트가 같이 쓴다) ----------
+const 안셀칸 =
+    /^(번호|순번|연번|순|no)$|이름|성명|교사명|수업자|신청자|담당|선생님|연락처|전화|휴대|핸드폰|메일|주소|생년월일|비고|특이|메모|의견|건의|사유|타임스탬프/i,
+  안셀줄 = /^\(?(합계|총계|소계|계|총합|평균|예시?|보기)\)?$/;
+const 시트수 = (t) => {
+  const m = 다듬(t)
+    .replace(/,/g, "")
+    .match(/^(-?\d+(?:\.\d+)?)\s*(?:명|개|원|대|장|권|점|분|시간|회|모둠|팀|세트|상자)?$/);
+  return m ? +m[1] : null;
+};
+function 시트표(글) {
+  // 칸 이름이 있는 줄을 찾아 { 칸, 줄, 뺀 }으로. 위에 제목이나 안내가 있어도 된다. 합계와 예시 줄은 빼고 알린다
+  const 수 = 글.slice(0, 12).map((l) => l.filter((v) => 다듬(v)).length),
+    문 = Math.max(2, Math.max(0, ...수) * 0.6),
+    y = 수.findIndex((n) => n >= 문);
+  if (y < 0) return null;
+  const 칸 = 글[y].map(다듬),
+    모두 = 글
+      .slice(y + 1)
+      .map((값, q) => ({ 값: 값.map(다듬), 번호: y + q + 2 }))
+      .filter((z) => z.값.some(Boolean) && z.값.join("|") !== 칸.join("|")),
+    뺄 = (z) => 안셀줄.test(z.값.find(Boolean));
+  return 모두.some((z) => !뺄(z)) ? { 칸, 줄: 모두.filter((z) => !뺄(z)), 뺀: 모두.filter(뺄) } : null;
+}
+function 시트학급(칸) {
+  // 줄에서 [학년, 반]을 읽는 함수를 돌려준다. 시트가 3-2를 2027. 3. 2로 바꿔 놓은 것도 읽는다
+  const 학 = 칸.findIndex((k) => /학년/.test(k)),
+    반 = 칸.findIndex((k, q) => q !== 학 && /학급|학반|^반$|^소속/.test(민(k)));
+  if (학 < 0 && 반 < 0) return () => null;
+  return (z) => {
+    for (const q of [학, 반]) {
+      const m = q >= 0 && z.값[q].replace(/^20\d\d\s*[-./]\s*/, "").match(/^([1-6])\s*(?:학년|[-./])\s*(\d{1,2})(?!\d)/);
+      if (m) return [+m[1], +m[2]];
+    }
+    const a = 학 >= 0 && z.값[학].match(/^([1-6])(?!\d)/),
+      b = 반 >= 0 && z.값[반].match(/^(\d{1,2})(?!\d)/);
+    return a ? [+a[1], b ? +b[1] : 0] : null;
+  };
+}
+function 시트통계(r) {
+  // { 볼것: [[이름, 글]], 묶음: [{ 제목, 머리, 줄들 }], 안센: [칸 이름] } 이름은 적지 않고 줄 번호만 적는다
+  const { 칸, 줄 } = r,
+    급 = 시트학급(칸),
+    급들 = new Map(줄.map((z) => [z, 급(z)])),
+    학년들 = [...new Set([...급들.values()].filter(Boolean).map((g) => g[0]))].sort(),
+    볼것 = [["적힌 줄", `${줄.length}줄`]],
+    묶음 = [],
+    안센 = [];
+  const 번 = (l) =>
+      l
+        .slice(0, 30)
+        .map((z) => z.번호)
+        .join(", ") +
+      (l.length > 30 ? ` 밖에 ${l.length - 30}줄` : "") +
+      "번째 줄",
+    학년칸 = 칸.map((k, q) => q).filter((q) => /학년|학급|학반|^반$|^소속/.test(민(칸[q])));
+  if (r.뺀?.length) 볼것.push(["세지 않은 줄(합계, 예시)", 번(r.뺀)]);
+  if ([...급들.values()].some((g) => g?.[1])) {
+    const 낸 = 학년들.map((h) => [h, [...new Set([...급들.values()].filter((g) => g?.[0] === h && g[1]).map((g) => g[1]))].sort((a, b) => a - b)]),
+      빠 = [];
+    for (const [h, l] of 낸) for (let n = 1; n < (l.at(-1) || 0); n++) if (!l.includes(n)) 빠.push(`${h}학년 ${n}반`);
+    if (학년들.length > 2) for (let h = 1; h <= 6; h++) if (!학년들.includes(h)) 빠.push(`${h}학년 모두`);
+    볼것.push(
+      ["적힌 반", 낸.map(([h, l]) => `${h}학년 ${l.join(", ")}반`).join(" / ")],
+      ["빠진 것 같은 반", 빠.length ? 빠.join(", ") : "가운데 빠진 반은 없습니다. 학년의 맨 끝 반은 직접 봐 주세요"],
+    );
+  }
+  const 이름 = 칸.findIndex((k) => /이름|성명|학생명|교사명|수업자|신청자/.test(k)),
+    열 = new Map();
+  for (const z of 줄) {
+    const g = 급들.get(z),
+      k = 이름 >= 0 ? 민(z.값[이름]) && [민(z.값[이름]), g].join("|") : g?.[1] && g.join("-");
+    if (k) 열.set(k, [...(열.get(k) || []), z]);
+  }
+  const 겹 = [...열.values()].filter((l) => l.length > 1);
+  if (이름 >= 0 || 열.size > 줄.length * 0.7)
+    볼것.push([
+      이름 >= 0 ? "같은 이름이 또 있는 줄" : "같은 반이 또 있는 줄",
+      겹.length ? 겹.map((l) => l.map((z) => z.번호).join(", ")).join(" / ") + "번째 줄" : "없습니다",
+    ]);
+  칸.forEach((k, q) => {
+    const 빈 = 줄.filter((z) => !z.값[q]);
+    if (k && 빈.length && 빈.length < 줄.length * 0.7 && !/비고|특이|메모/.test(k)) 볼것.push([`「${k}」 빈칸`, `${빈.length}곳: ${번(빈)}`]);
+  });
+  칸.forEach((k, q) => {
+    const 든 = 줄.filter((z) => z.값[q]),
+      말 = 민(k);
+    if (!k || !든.length || 학년칸.includes(q)) return;
+    if (안셀칸.test(다듬(k)) || 안셀칸.test(말)) return void 안센.push(k);
+    const 수들 = 든.filter((z) => 시트수(z.값[q]) != null),
+      숫자 = 수들.length >= 든.length * 0.8,
+      더 = (l) => l.reduce((a, z) => a + 시트수(z.값[q]), 0),
+      반올 = (n) => String(Math.round(n * 100) / 100);
+    if (숫자 && !/만족|척도|정도|평가/.test(k)) {
+      const 줄하나 = (이름, l) => [
+        이름,
+        ...(l.length
+          ? [
+              반올(더(l)),
+              반올(더(l) / l.length),
+              String(Math.min(...l.map((z) => 시트수(z.값[q])))),
+              String(Math.max(...l.map((z) => 시트수(z.값[q])))),
+              String(l.length),
+            ]
+          : ["", "", "", "", "0"]),
+      ];
+      묶음.push({
+        제목: k,
+        머리: ["", "더한 값", "평균", "가장 작은 값", "가장 큰 값", "적은 줄"],
+        줄들: [
+          줄하나("모두", 수들),
+          ...학년들.map((h) =>
+            줄하나(
+              `${h}학년`,
+              수들.filter((z) => 급들.get(z)?.[0] === h),
+            ),
+          ),
+        ],
+      });
+      if (수들.length < 든.length) 볼것.push([`「${k}」 숫자가 아닌 줄`, 번(든.filter((z) => !수들.includes(z)))]);
+      return;
+    }
+    const 날칸 = /날짜|일자|일시|요일|날$/.test(k),
+      날 = (v) => 날들(v).map((d) => (d.요일 ? d.요일 + "요일" : `${d.월}월 ${d.일}일`)),
+      통 = (나눔) => {
+        const m = new Map();
+        for (const z of 든)
+          for (const v of new Set(나눔(z.값[q]))) {
+            const e = 민(v) || v;
+            if (!m.has(e)) m.set(e, { 답: v, 줄: [] });
+            m.get(e).줄.push(z);
+          }
+        return m;
+      };
+    let 센 = 통((v) => (날칸 && 날(v).length ? 날(v) : [v])),
+      여럿 = false;
+    if (!날칸 && 든.filter((z) => /[,、]/.test(z.값[q])).length >= 든.length * 0.2) {
+      const 나 = 통((v) => v.split(/\s*[,、]\s*/).filter(Boolean));
+      if (나.size < 센.size) {
+        센 = 나;
+        여럿 = true;
+      }
+    } // 구글 설문에서 여러 개 고른 답
+    if (센.size > 40 || (센.size > 5 && 센.size > 든.length * 0.7)) return void 안센.push(k);
+    const 차례 = [...센.values()].sort((a, b) =>
+      날칸 || 숫자 ? a.답.localeCompare(b.답, "ko", { numeric: true }) : b.줄.length - a.줄.length || a.답.localeCompare(b.답, "ko"),
+    );
+    묶음.push({
+      이름: k,
+      답들: 차례,
+      제목: k + (여럿 ? " (여러 개 고른 답은 나눠서 셈)" : "") + (숫자 ? ` (평균 ${반올(더(수들) / 수들.length)})` : ""),
+      머리: ["", "모두", "비율", ...학년들.map((h) => `${h}학년`)],
+      줄들: 차례.map((x) => [
+        x.답,
+        String(x.줄.length),
+        Math.round((x.줄.length / 든.length) * 100) + "%",
+        ...학년들.map((h) => String(x.줄.filter((z) => 급들.get(z)?.[0] === h).length || "")),
+      ]),
+    });
+  });
+  return { 볼것, 묶음, 안센 };
+}
+function 통계줄들(r, 탭이름) {
+  // 시트에 적을 줄과, 굵게 할 줄 번호
+  const x = 시트통계(r),
+    줄들 = [[`「${탭이름}」 탭에서 센 것`, ""], ...x.볼것],
+    머리줄 = [0];
+  for (const m of x.묶음) {
+    줄들.push([""], [m.제목, ...m.머리.slice(1)]);
+    머리줄.push(줄들.length - 1);
+    줄들.push(...m.줄들);
+  }
+  if (x.안센.length) 줄들.push([""], ["세지 않은 칸", x.안센.join(", ")]);
+  return { 줄들, 머리줄 };
+}
