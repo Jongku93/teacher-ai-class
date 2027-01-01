@@ -424,7 +424,7 @@ async function pull(){if(T||!S.book||S.saving||S.dirty)return;try{if(await S.han
 function freshen(){if(!S.stale||!S.book)return;const a=document.activeElement,free=!!a?.matches?.('#page .note .picker .line')&&!a.value;if(document.querySelector('dialog[open]')||(a&&!free&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))return;S.stale=false;render();if(free)$('page').querySelector('.note .picker .line')?.focus({preventScroll:true});toast('다른 컴퓨터에서 적은 것과 합쳤어요.'+outSay())}
 
 const TYPES=[{description:'상담 기록장 파일',accept:{'application/octet-stream':['.sangdam']}}];
-const REVIVE=' 원드라이브에 둔 파일이면, 파일에 오른쪽 단추를 누르고 ‘버전 기록’에서 되살릴 수도 있어요.';
+const REVIVE=' 원드라이브에 둔 파일이면, 파일에 오른쪽 버튼을 누르고 ‘버전 기록’에서 되살릴 수도 있어요.';
 const quit=e=>e&&e.name==='AbortError';
 async function saveElsewhere(){try{const hd=await showSaveFilePicker({suggestedName:fileName(),types:TYPES});let t='';try{t=await readFile(hd)}catch{}
     // 크롬은 이미 있는 파일을 고르면 곧바로 비우므로, 빈 파일이면 새 자리로 보고 바로 채운다
@@ -470,7 +470,7 @@ addEventListener('beforeunload',e=>{if(busy()){if(S.dirty)save();e.preventDefaul
 for(const n of['pointerdown','pointermove','keydown','wheel','touchstart'])addEventListener(n,()=>{S.used=Date.now()},{passive:true,capture:true});
 // Ctrl+S를 그대로 두면 브라우저가 화면에 보이는 이름과 기록까지 잠그지 않은 파일로 남긴다. 앱이 대신 받아서 저장한다
 addEventListener('keydown',async e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey||(e.code!=='KeyS'&&e.key!=='s'&&e.key!=='S'))return;e.preventDefault();e.stopPropagation();if(e.repeat||!S.book||S.locking)return;if(T){toast(DEMO_ON);return}
-  const d=document.querySelector('dialog[open]');if(d){const p=d.querySelector('.keep')||h('p',{class:'lead keep',role:'status'});p.textContent='이 창에서는 아래 단추를 눌러야 남아요.';d.append(p);return}
+  const d=document.querySelector('dialog[open]');if(d){const p=d.querySelector('.keep')||h('p',{class:'lead keep',role:'status'});p.textContent='이 창에서는 아래 버튼을 눌러야 남아요.';d.append(p);return}
   const a=document.activeElement;if(a&&a!==document.body){a.blur();a.focus({preventScroll:true})}const left=D.text||D.todo;if(await save()&&S.book)toast('저장했어요. 따로 누르지 않아도 저절로 저장돼요.'+(left?' 쓰던 글은 ‘적기’를 눌러야 기록이 돼요.':''))},true);
 const IDLE=5*60*1000,idle=()=>{if(S.book&&!T&&!S.locking&&Date.now()-S.used>=IDLE)lock(true,'한동안 쓰지 않아서 잠갔어요.'+(D.text||D.todo||E||P.text||A.ans?' 쓰던 글은 그대로 있어요.':''))};
 setInterval(idle,2000);document.addEventListener('visibilitychange',()=>{idle();if(!document.hidden)pull()});addEventListener('focus',()=>{idle();pull()});
@@ -492,7 +492,7 @@ function drawLid(msg,bad){const c=$('cover'),i=S.info,has=!!S.handle;c.replaceCh
 const schoolYear=()=>{const t=today();return+t.slice(5,7)>=3?+t.slice(0,4):+t.slice(0,4)-1};
 const dropSealed=async()=>!(S.sealed?.dirty||S.sealed?.draft)||await sure('아직 저장하지 못한 것이 있어요','지금 다른 파일로 넘어가면 저장하지 못한 기록이 사라져요. 그래도 넘어갈까요?','넘어가기');
 // 여기서 쓸 수 없으면 그 까닭을 돌려준다. 쓸 수 있으면 빈 글이다
-const where=()=>'showSaveFilePicker' in window&&crypto.subtle?'':/Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/^Mac/.test(navigator.platform))?'휴대폰과 태블릿에서는 쓸 수 없어요. 컴퓨터에서 열어 주세요.':/^http/.test(location.protocol)?'이 앱은 내려받아서 쓰는 파일이에요. 파일을 컴퓨터에 저장한 다음 두 번 눌러 여세요.':'이 브라우저로는 쓸 수 없어요. 크롬, 엣지, 웨일로 열어 주세요. 파일에 오른쪽 단추를 누르면 나오는 ‘연결 프로그램’에서 고를 수 있어요.';
+const where=()=>'showSaveFilePicker' in window&&crypto.subtle?'':/Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/^Mac/.test(navigator.platform))?'휴대폰과 태블릿에서는 쓸 수 없어요. 컴퓨터에서 열어 주세요.':/^http/.test(location.protocol)?'이 앱은 내려받아서 쓰는 파일이에요. 파일을 컴퓨터에 저장한 다음 두 번 눌러 여세요.':'이 브라우저로는 쓸 수 없어요. 크롬, 엣지, 웨일로 열어 주세요. 파일에 오른쪽 버튼을 누르면 나오는 ‘연결 프로그램’에서 고를 수 있어요.';
 // 압축 파일 안에서 바로 열면 임시 폴더에서 열린다. 막지는 않고 알리기만 한다
 const zipped=()=>{let p=location.pathname;try{p=decodeURIComponent(p)}catch{}return/\/Temp\/(.*\.(zip|7z|rar|alz|egg)(\.\w+)?\/|7zO|Rar\$|BNZ|_AZ)/i.test(p)};
 const can=()=>{const w=where();if(!w)return true;tell('여기서는 쓸 수 없어요',w);return false};
@@ -537,7 +537,7 @@ const lab=(k,size)=>h('span',{class:'label'+(size?' '+size:'')},NUM.on?k.no+'번
 const sq=k=>h('span',{class:'sq',style:col(k),title:k}),legend=ks=>h('div',{class:'legend'},ks.map(k=>h('span',{},sq(k),k)));
 const ONLYOFF='이름이 보일 수 있어서 ‘번호로 보기’를 끄고 할 수 있어요.';
 let toastW;function toast(t,act,f){const b=$('toast');b.replaceChildren(h('span',{},t),...(act?[h('button',{type:'button',onclick:()=>{b.hidden=true;f()}},act)]:[]));b.hidden=false;clearTimeout(toastW);toastW=setTimeout(()=>{b.hidden=true},act?7000:Math.max(3500,t.length*110))}
-// 작은 창. 단추 값이 함수면 불러 보고, undefined가 나오면 창을 닫지 않는다
+// 작은 창. 버튼 값이 함수면 불러 보고, undefined가 나오면 창을 닫지 않는다
 function pop(title,body,btns,o={}){return new Promise(res=>{let ret=null;const d=h('dialog',{class:'pop '+(o.size||''),'aria-label':typeof title==='string'?title:o.name||'창'});const end=v=>{ret=v;d.close()};d.shut=()=>{o.locked=true;d.close()};
   d.append(h('header',{},typeof title==='string'?h('h2',{},title):title,btn('화면 가리기',()=>lock(),0,{class:'btn small'})),h('div',{class:'stack'},body),h('div',{class:'btns'},btns.map(([t,v,main])=>h('button',{type:'button',class:main?'save':'btn',onclick:async()=>{const r=typeof v==='function'?await v():v;if(r!==undefined)end(r)}},t))));
   if(o.hold)d.addEventListener('cancel',e=>e.preventDefault());d.addEventListener('close',()=>{d.remove();if(!o.locked&&o.bye)o.bye();res(ret);if(!o.locked)freshen()});document.body.append(d);d.showModal();o.focus?.focus()})}
@@ -591,7 +591,7 @@ async function dropRec(id,from){const r=S.book.recs.find(x=>x.id===id);if(!r)ret
     if(a==='one'){upd('recs',id,{kids:r.kids.filter(i=>i!==from)});const{id:_,h:__,...x}=r;const c=add('recs',{...x,kids:[from],del:Date.now()});render();toast('지웠어요. 정리의 ‘지운 기록’에 있어요','되돌리기',()=>{upd('recs',id,{kids:[...S.book.recs.find(q=>q.id===id).kids,from]});S.book.recs=S.book.recs.filter(q=>q.id!==c.id);commit();render()});return}}
   upd('recs',id,{del:Date.now()});render();toast('지웠어요. 정리의 ‘지운 기록’에 있어요','되돌리기',()=>{upd('recs',id,{del:0});render()})}
 
-/* ───────── 12. 틀: 위쪽 단추와 색인 ───────── */
+/* ───────── 12. 틀: 위쪽 버튼과 색인 ───────── */
 const TABS={'오늘':'praise','우리 반':'watch','상담 주간':'parent','물어보기':'talk','정리':'rule'},VIEWS={};
 const top_=t=>h('header',{class:'top'},typeof t==='string'?h('h1',{},t):t,h('span',{class:'saved',id:'saved',role:'status'}),btn('번호로 보기',()=>{NUM.on=!NUM.on;FINDER=null;$('toast').hidden=true;render()},NUM.on,{'aria-pressed':String(NUM.on)}),btn('화면 가리기',()=>lock()));
 function render(up){if(!S.book||S.locking)return;const y=up?0:scrollY;$('page').replaceChildren(...VIEWS[V.tab]().flat(9).filter(Boolean));$('tabs').replaceChildren(...Object.keys(TABS).map(t=>h('button',{type:'button',style:`--c:var(--${TABS[t]})`,'aria-current':t===V.tab?'page':null,onclick:()=>go(t)},t)));setSaved();scrollTo(0,y)}
@@ -681,7 +681,7 @@ async function editBirth(id){const k=kid(id),i=h('input',{class:'field',placehol
 
 /* ───────── 16. 인쇄 ───────── */
 function printOut(nodes){if(T){toast('연습이라 인쇄하지는 않아요.');return}const p=$('print');p.className='';p.replaceChildren(...nodes.flat(9).filter(Boolean));print()}
-addEventListener('beforeprint',()=>{const p=$('print');if(!p.childNodes.length)p.append(h('p',{},'화면은 그대로 인쇄되지 않아요. 앱 안의 인쇄 단추를 눌러 주세요.'))});
+addEventListener('beforeprint',()=>{const p=$('print');if(!p.childNodes.length)p.append(h('p',{},'화면은 그대로 인쇄되지 않아요. 앱 안의 인쇄 버튼을 눌러 주세요.'))});
 addEventListener('afterprint',()=>{$('print').replaceChildren();$('print').style.fontSize=''});
 const MM=96/25.4;
 // A4 한 장에 들어갈 때까지 글자를 줄이고, 그래도 넘치면 오래된 기록부터 뺀다
@@ -893,7 +893,7 @@ const $1=(q,r=document)=>r.querySelector(q),named=(t,r=$('page'))=>[...r.querySe
 // 걸음마다: tab 있어야 할 화면, to 그 화면으로 가자는 말, ok 다 했는지, at 지금 비출 곳과 할 말(모르는 모습이면 비워 둔다)
 const STEPS=[
  {tab:'정리',to:'새 기록장은 이렇게 비어 있어요. 먼저 명단을 넣을게요. 위쪽 ‘정리’를 누르세요.',ok:()=>kids().length,at:d=>!d&&(!P.secs?[[named('확인하기')],'엑셀에서 복사한 명단을 붙여 넣어 두었어요. ‘확인하기’를 누르세요.']:[[$1('#page .box .save')],'아직 들어간 것이 아니에요. ‘넣기’까지 눌러야 명단이 들어가요.'])},
- {tab:'오늘',to:'명단이 들어갔어요. 이제 한 줄 적어 볼게요. ‘오늘’을 누르세요.',go:demoFill,ok:()=>recs().length>T.had,at:d=>!d&&(!D.kids.length?[[$1('.note .row')],'‘누구’ 칸에 7을 치고 Enter를 누르세요. 번호 대신 이름을 쳐도 돼요.']:[[$1('.note .row:nth-child(2)'),$1('.quick')],'이제 바로 아래 ‘무슨 일’ 칸이에요. 본 일을 한 줄 치거나 회색 단추를 하나 누르세요. 그다음 ‘적기’를 누르세요.',{on:()=>$1('#what')}])},
+ {tab:'오늘',to:'명단이 들어갔어요. 이제 한 줄 적어 볼게요. ‘오늘’을 누르세요.',go:demoFill,ok:()=>recs().length>T.had,at:d=>!d&&(!D.kids.length?[[$1('.note .row')],'‘누구’ 칸에 7을 치고 Enter를 누르세요. 번호 대신 이름을 쳐도 돼요.']:[[$1('.note .row:nth-child(2)'),$1('.quick')],'이제 바로 아래 ‘무슨 일’ 칸이에요. 본 일을 한 줄 치거나 회색 버튼을 하나 누르세요. 그다음 ‘적기’를 누르세요.',{on:()=>$1('#what')}])},
  {tab:'오늘',ok:()=>S.book.todos.some(t=>t.done),at:d=>!d&&$1('.todo')&&[[$1('.todo')],'약속한 일을 적어 두면 그날 여기에 나와요. 다 했다고 치고 ‘했어요’를 누르세요.',{on:()=>named('했어요')}]},
  {tab:'우리 반',to:'내일 상담할 아이를 찾아볼게요. ‘우리 반’을 누르세요.',ok:()=>V.kid&&V.kid===idNo(PICK),at:d=>d?D.kids[0]===idNo(PICK)&&[[named('이 아이 기록 보기',d)],'‘이 아이 기록 보기’를 누르세요. 적어 둔 줄이 모두 모여 있어요.']:!V.kid&&!V.move&&[[deskOf(PICK)],'빨간 글은 아직 한 줄도 안 적은 아이예요. 지금은 3번을 누르세요.']},
  {tab:'물어보기',ok:()=>T.copied,at:d=>d?null:V.tab==='우리 반'?[[named('이름 지우고 물어보기')],'‘상담 한 장 인쇄’를 누르면 종이로 나와요. 지금은 그 옆 ‘이름 지우고 물어보기’를 누르세요.']:!A.who?[[$1('.tools .picker')],'3을 치고 Enter를 누르세요.']:!A.seen?[[$1('.tick')],'노란 곳은 이름을 번호로 바꾼 자리예요. 끝까지 내려가며 읽고 ‘끝까지 훑어봤어요’를 누르세요.',{read:true}]:[[named('복사하기')],'‘복사하기’를 누르세요. 진짜로 쓸 때는 복사한 글을 인공지능 클로드의 대화창에 붙여 넣어요.']},
@@ -901,7 +901,7 @@ const STEPS=[
  {tab:'정리',to:'마지막으로 집에서 이어 쓰는 법이에요. ‘정리’를 누르세요.',ok:()=>T.joined,at:d=>d?null:!T.copy?[[named('복사본 남기기')],'집에서 쓰려면 ‘복사본 남기기’를 누르세요. 진짜로 쓸 때는 그 파일과 이 앱 파일을 USB에 같이 담아 가요.']:[[named('합칠 파일 고르기')],'다음 날 학교에 왔다고 칠게요. ‘합칠 파일 고르기’를 누르면, 집에서 적은 것이 학교 기록장에 합쳐져요.']}];
 function enter(){const s=STEPS[T.n];if(s.go)s.go();T.had=recs().length;T.say='';if(s.tab==='정리'&&V.tab==='정리'&&T.n)render();$1('.dots',T.tip).replaceChildren(...Array.from({length:STEPS.length+1},(_,i)=>h('i',{class:i<T.n?'did':i===T.n?'now':''})));$1('.dots',T.tip).setAttribute('role','img');$1('.dots',T.tip).setAttribute('aria-label',`${STEPS.length+1}걸음 가운데 ${T.n+1}번째`);guide()}
 function guide(){if(!T||T.over)return;const s=STEPS[T.n];if(s.ok()||T.skip){T.skip=false;if(++T.n<STEPS.length)enter();else finale();return}
-  const d=$1('dialog[open]'),box=d||document.body,{tip,spot}=T,here=V.tab===s.tab||(T.n===4&&V.tab==='우리 반'&&V.kid===idNo(PICK));let[els,say,o={}]=(d||here?s.at(d):null)||(d?[[[...d.querySelectorAll('.btns button')].find(b=>/닫기|그만두기|두기/.test(b.textContent))||$1('.btns button',d)],'지금은 이 창이 필요 없어요. 이 단추를 눌러 닫아 주세요.']:[[tabOf(s.tab)],s.to||`‘${s.tab}’${tailOf(s.tab,'을')} 누르세요.`]);
+  const d=$1('dialog[open]'),box=d||document.body,{tip,spot}=T,here=V.tab===s.tab||(T.n===4&&V.tab==='우리 반'&&V.kid===idNo(PICK));let[els,say,o={}]=(d||here?s.at(d):null)||(d?[[[...d.querySelectorAll('.btns button')].find(b=>/닫기|그만두기|두기/.test(b.textContent))||$1('.btns button',d)],'지금은 이 창이 필요 없어요. 이 버튼을 눌러 닫아 주세요.']:[[tabOf(s.tab)],s.to||`‘${s.tab}’${tailOf(s.tab,'을')} 누르세요.`]);
   els=els.filter(Boolean);if(!els.length)[els,say]=[[tabOf(s.tab)],`‘${s.tab}’${tailOf(s.tab,'을')} 다시 눌러 주세요.`];if(tip.parentNode!==box)box.append(spot,tip);
   if(T.say!==say){T.say=say;$1('p',tip).textContent=say;if(!o.read)els[0].scrollIntoView({block:els[0].closest('#tabs')?'nearest':'center'});if(!o.still){const f=o.on?.()||(els[0].matches('button,input')?els[0]:$1('input,button',els[0]));f?.focus({preventScroll:true})}}
   const r=els.map(e=>e.getBoundingClientRect()).reduce((a,b)=>({left:Math.min(a.left,b.left),top:Math.min(a.top,b.top),right:Math.max(a.right,b.right),bottom:Math.max(a.bottom,b.bottom)})),W=innerWidth,H=innerHeight,seen=r.top<H-20&&r.bottom>90,g=8,w=tip.offsetWidth,t=tip.offsetHeight;
@@ -924,7 +924,7 @@ description: 2026학년도 초등학교 학교생활기록부 기재요령에 �
 
 # 초등 학교생활기록부 작성·점검 (2026학년도 기재요령 기준)
 
-제작: 그로쌤(Growthssam) · v1.1 (2026.12.21., 2026학년도 기재요령 기준) · 11장 번역투 규칙 원작: epoko77-ai/im-not-ai (MIT)
+제작: 그로쌤(GrowthSSAM) · v1.1 (2026.12.21., 2026학년도 기재요령 기준) · 11장 번역투 규칙 원작: epoko77-ai/im-not-ai (MIT)
 
 이 파일은 AI에게 주는 지침이다. Claude, ChatGPT, Gemini 등 어느 AI에서든 이 파일을 지침·지식 파일로 넣거나 대화에 첨부하면 아래 규칙대로 작동한다. 사람용 사용 안내는 맨 끝 부록에 있다.
 
