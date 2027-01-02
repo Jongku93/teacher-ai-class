@@ -3257,6 +3257,14 @@ function 나눠저장창(q = 고를칸()) {
   );
 }
 async function 나눠저장(고른) {
+  try {
+    await 나눠저장하기(고른);
+  } catch (e) {
+    저장못함();
+    throw e;
+  }
+}
+async function 나눠저장하기(고른) {
   const 비밀 = $("#나눔비밀")?.value || "",
     그냥 = !$("#나눔비밀") || $("#안잠금").checked;
   if (!비밀 && !그냥) {
@@ -4317,8 +4325,14 @@ function 엑셀만들기(시트들) {
         : `<c ${r} s="2" t="inlineStr"><is><t xml:space="preserve">${글(v)}</t></is></c>`;
     };
   const 장 = ({ 줄들, 머리 = 1 }) => {
-    const w = Math.max(...줄들.map((r) => r.length), 1),
-      폭들 = Array.from({ length: w }, (_, x) => Math.min(50, Math.max(7, ...줄들.map((r) => 폭(r[x] ?? "") + 2.5))));
+    if (줄들.length > 1048576) throw new Error("엑셀 한 시트에 들어가는 줄을 넘음");
+    const w = 줄들.reduce((m, r) => Math.max(m, r.length), 1),
+      폭들 = Array.from({ length: w }, (_, x) =>
+        Math.min(
+          50,
+          줄들.reduce((m, r) => Math.max(m, 폭(r[x] ?? "") + 2.5), 7),
+        ),
+      );
     return `${XML머리}<worksheet ${M}><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0">${머리 ? `<pane ySplit="${머리}" topLeftCell="A${머리 + 1}" activePane="bottomLeft" state="frozen"/>` : ""}</sheetView></sheetViews><cols>${폭들.map((f, x) => `<col min="${x + 1}" max="${x + 1}" width="${f.toFixed(1)}" customWidth="1"/>`).join("")}</cols><sheetData>${줄들.map((r, y) => `<row r="${y + 1}">${Array.from({ length: w }, (_, x) => 칸(r[x] ?? "", x, y + 1, y < 머리)).join("")}</row>`).join("")}</sheetData>${머리 && 줄들.length > 1 ? `<autoFilter ref="A${머리}:${열이름(w - 1)}${줄들.length}"/>` : ""}<pageMargins left="0.4" right="0.4" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="${폭들.reduce((a, b) => a + b, 0) > 95 ? "landscape" : "portrait"}" fitToHeight="0"/></worksheet>`;
   };
   const 테 = ["left", "right", "top", "bottom"].map((x) => `<${x} style="thin"><color rgb="FF9AA7B0"/></${x}>`).join(""),
@@ -4662,7 +4676,19 @@ async function 한글저장(비밀) {
     `<h2>한글로 저장했습니다</h2><p>「다운로드」 폴더의 <b>${안전(봉투)}</b>입니다.</p>${비밀 ? "<p>마우스 오른쪽 버튼을 눌러 <b>압축 풀기</b>를 하면 비밀번호를 묻고, 한글 파일이 나옵니다. 보내실 때, 비밀번호는 다른 메시지로 따로 알려 주세요.</p>" : 이름든() ? "<p>아이들 이름이 들어 있고, 잠그지 않은 파일입니다. 다 쓰신 다음에는 지워 주세요.</p>" : ""}<p class="옅">한글 파일에는 합친 표만 들어갑니다. 안 낸 곳까지 적힌 것은 엑셀로 저장하면 나옵니다.</p><div class="줄"><button class="누름" data-일="엑셀저장">엑셀로도 저장</button>${닫기버튼}</div>`,
   );
 }
+const 저장못함 = () =>
+  창열기(
+    `<h2>저장하지 못했습니다</h2><p>합친 표가 너무 크면 그럴 수 있습니다. 파일을 몇 개씩 나눠서 합친 다음, 따로 저장해 주세요.</p><p class="옅">넣은 파일은 이 화면에 그대로 있습니다.</p><div class="줄">${닫기버튼}</div>`,
+  );
 async function 저장(비밀) {
+  try {
+    await 저장하기(비밀);
+  } catch (e) {
+    저장못함();
+    throw e;
+  }
+} // 말없이 멈춰 있지 않게 한다
+async function 저장하기(비밀) {
   if (저장꼴 === "한글") return 한글저장(비밀);
   const 이름 = 이름짓기();
   if (비밀) {
