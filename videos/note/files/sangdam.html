@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko" translate="no" spellcheck="false" writingsuggestions="false"><head><meta charset="utf-8">
 <!-- 이 앱은 인터넷에 아무것도 보내지 않는다. 아래 줄이 그것을 막는다. 코드를 고치면 sha256 값을 다시 셈해야 앱이 열린다. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-b1eNwW+2WcWl41sqGcLU+DRs6sSed0OIJhUQWYWOAXA='; style-src 'unsafe-inline'; font-src data:; img-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iyOsmbLqZ5eoqKKZS0rAni/tT0uTAKoGMJoBIA7SVA0='; style-src 'unsafe-inline'; font-src data:; img-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="google" content="notranslate">
 <title>상담 기록장</title>
 <style>
@@ -137,7 +137,7 @@ const week=s=>`${+s.slice(5,7)}월 ${Math.ceil(+s.slice(8,10)/7)}주`;
 const byDate=(a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.at||0)-(b.at||0);
 const flat=s=>String(s??'').replace(/\s+/g,' ').trim(),tight=s=>String(s??'').replace(/\s+/g,'');
 // 눈에 안 보이는 글자는 빼고, 풀어 적은 한글은 모으고, 넓은 글자는 보통 글자로 바꾼다. 이름을 찾기 전에 늘 거친다
-const clear=s=>String(s??'').replace(/[\u00AD\u034F\u061C\u180E\u200B\u200C\u200E\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/g,'').replace(/(?<=[\p{L}\p{N}])\u200D|\u200D(?=[\p{L}\p{N}])/gu,'').replace(/[\u115F\u1160\u3164\uFFA0]/g,' ').replace(/[\uFF01-\uFF5E]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).normalize('NFC');
+const clear=s=>String(s??'').replace(/[\u115F\u1160\u3164\uFFA0]/g,' ').replace(/(?!\u200D)\p{Default_Ignorable_Code_Point}/gu,'').replace(/(?<=[\p{L}\p{N}])\u200D|\u200D(?=[\p{L}\p{N}])/gu,'').replace(/[\uFF01-\uFF5E]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[\u{1D7CE}-\u{1D7FF}]/gu,c=>c.normalize('NFKC')).replace(/[\u0660-\u0669\u06F0-\u06F9]/g,c=>c.charCodeAt(0)&15).normalize('NFC');
 const isDay=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')&&!!okDate(+s.slice(0,4),+s.slice(5,7),+s.slice(8));
 // 옛 파일에는 해가 여섯 자리로 적힌 날짜(202703-01-02)가 있을 수 있다. 늘 같은 셈으로 고쳐야 두 컴퓨터에서 같은 날이 된다
 const mend=(s,at)=>{if(!s||isDay(s))return s;const m=String(s).match(/^(\d{4})(\d{0,2})-(\d\d)-(\d\d)/);return m&&(m[2].length===2&&okDate(+m[1],+m[2],+m[3])||okDate(+m[1],+m[3],+m[4]))||(at?iso(new Date(at)):'')};
@@ -245,7 +245,7 @@ const FIX=[ // [순서, 찾을 꼴, 빼고 둘 때]
  [6,/(?<![가-힣])[가-힣]{1,6}(?:마을|신도시|타운|단지|동|읍|역)(?=(?:에서|에|으로|로)?\s?(?:근처|앞|쪽|옆)?(?:에서|에|으로|로)?\s?(?:살(?![피펴])|사는|산다|삶|이사))/g,m=>PLACE_OK.test(m)],
  [6,/(?<=집(?:은|이)?\s)[가-힣]{2,5}(?:동|읍|마을)(?=[이에\s,.]|$)/g,m=>PLACE_OK.test(m)],
  [6,rx(`(?<![가-힣])(?:${CITY})(?=(?:에서|에|으로|로)\\s?(?:살|사는|산다|삶|이사|전학|왔|온\\s))`)],
- [10,/[A-Za-z0-9._%+\-]+\s?@\s?[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)+/g],
+ [10,/[A-Za-z0-9._%+\-]{1,64}\s?@\s?[A-Za-z0-9\-]{1,63}(?:\.[A-Za-z0-9\-]{1,63})+/g],
  [10,/https?:\/\/\S+|www\.\S+/g],
  [6,new RegExp(`(?:${DO})(?:특별자치시|특별자치도|특별시|광역시|도|시)?\\s+(?!친구|도구|다시|혹시|잠시|역시|즉시|축구|야구|농구|배구|피구|탁구)[가-힣]{1,5}(?:시|군|구)(?![가-힣])(?:\\s+[가-힣0-9]{1,8}(?:구|읍|면|동|리|가)(?![가-힣]))*(?:\\s+[가-힣0-9]+(?:로|길)(?:\\s?\\d+(?:번?길)?)*)?(?:\\s?\\d+(?:-\\d+)?(?:번지)?)?`,'g')],
  [6,/(?:[가-힣]{2,6}(?:시|군|구)\s+)?(?:[가-힣]{1,6}(?:읍|면|동)\s+)?[가-힣]{2,8}(?:대로|(?<!으)로|길)\s?\d+번?길(?:\s?\d+(?:-\d+)?)?/g],
@@ -255,11 +255,11 @@ const FIX=[ // [순서, 찾을 꼴, 빼고 둘 때]
  [6,new RegExp(`(?:[가-힣]{2,6}(?:시|군|구)\\s+)?[가-힣]{2,8}(?:대로|(?<!으|바|서|스|새|따|별|홀|때|례|제|도|대)로|길)\\s?\\d+(?:-\\d+)?${CNT}`,'g')],
  [6,/[가-힣]{1,6}(?:읍|면|동|리)\s?\d+(?:-\d+)?\s?번지/g],
  [6,new RegExp(`(?:${DO}|(?!친구|자리|운동|활동)[가-힣]{2,6}(?:시|군|구|읍|면|동|리))(?=(?:에서|에|으로|로)\\s?(?:살|사는|산다|삶|이사|전학))`,'g')],
- [6,/(?:[가-힣A-Za-z0-9]+\s?)?(?:아파트|APT|apt|빌라|오피스텔|맨션|연립주택|주공|빌리지|타운하우스)(?:\s?\d+차)?(?:\s?\d+단지)?(?:\s?\d{1,4}\s?동(?!안|작|생|료))?(?:\s?\d{1,4}\s?호)?/g],
- [6,/(?:[가-힣A-Za-z0-9]+\s?)?(?:래미안|푸르지오|힐스테이트|롯데캐슬|e편한세상|이편한세상|아이파크|더\s?샵|꿈에그린|위브|스위첸|휴먼시아|데시앙|센트레빌|리슈빌|베르디움|유보라|우미린|포레나|디에트르|수자인|시티프라디움|자이(?=\s?(?:아파트|\d|에\s?살|에\s?산|로\s?이사)))(?:\s?아파트)?(?:\s?\d+차)?(?:\s?\d+단지)?(?:\s?\d{1,4}\s?동(?!안|작|생|료))?(?:\s?\d{1,4}\s?호)?/g],
- [6,/(?:[가-힣]+마을\s?)?(?<!\d)\d{1,2}단지(?:\s?\d{1,4}\s?동)?(?:\s?\d{1,4}\s?호)?/g],
+ [6,/(?:[가-힣A-Za-z0-9]{1,20}\s?)?(?:아파트|APT|apt|빌라|오피스텔|맨션|연립주택|주공|빌리지|타운하우스)(?:\s?\d+차)?(?:\s?\d+단지)?(?:\s?\d{1,4}\s?동(?!안|작|생|료))?(?:\s?\d{1,4}\s?호)?/g],
+ [6,/(?:[가-힣A-Za-z0-9]{1,20}\s?)?(?:래미안|푸르지오|힐스테이트|롯데캐슬|e편한세상|이편한세상|아이파크|더\s?샵|꿈에그린|위브|스위첸|휴먼시아|데시앙|센트레빌|리슈빌|베르디움|유보라|우미린|포레나|디에트르|수자인|시티프라디움|자이(?=\s?(?:아파트|\d|에\s?살|에\s?산|로\s?이사)))(?:\s?아파트)?(?:\s?\d+차)?(?:\s?\d+단지)?(?:\s?\d{1,4}\s?동(?!안|작|생|료))?(?:\s?\d{1,4}\s?호)?/g],
+ [6,/(?:[가-힣]{1,20}마을\s?)?(?<!\d)\d{1,2}단지(?:\s?\d{1,4}\s?동)?(?:\s?\d{1,4}\s?호)?/g],
  [6,/(?<!\d)\d{2,4}\s?동(?!안|작|생|료|시)(?:\s?\d{1,4}\s?호)?|(?<!\d)\d{3,4}\s?호(?!선)/g],
- [7,/[가-힣A-Za-z0-9]+(?:초등학교|초교|중학교|고등학교|유치원|어린이집|대학교|특수학교|학교)/g,(m,s,i)=>SCH_OK.includes(m)||/^(병설|공립|사립|우리|다른|근처|새|방과후|아침|온라인|돌봄)(초등|중|고등|대)?(학교|유치원|어린이집)$/.test(m)],
+ [7,/[가-힣A-Za-z0-9]{1,20}(?:초등학교|초교|중학교|고등학교|유치원|어린이집|대학교|특수학교|학교)/g,(m,s,i)=>SCH_OK.includes(m)||/^(병설|공립|사립|우리|다른|근처|새|방과후|아침|온라인|돌봄)(초등|중|고등|대)?(학교|유치원|어린이집)$/.test(m)],
  [7,/(?<![가-힣])[가-힣]{2,5}초(?=(?:에|에서|로|와|는|를|의|랑|도|가|생|에서는)?(?![가-힣]))/g,m=>CHO_OK.includes(m)||/(학기|학년|년|월|주)초$/.test(m)],
  [7,/(?<![가-힣])[가-힣]{2,5}[중고](?=(?:에|으로|로)?\s?(?:진학|입학|배정|졸업|\d학년))/g]
 ];
@@ -354,7 +354,18 @@ const LISTS=['kids','recs','todos','phrases','words','slots','prep'];
 const newBook=info=>({v:1,id:uid(),made:Date.now(),t:Date.now(),info:{...info,t:Date.now()},kids:[],recs:[],todos:[],words:[],slots:[],prep:[],
   phrases:[['발표를 잘함','칭찬'],['친구를 도와줌','칭찬'],['끝까지 해냄','칭찬'],['숙제를 안 가져옴','지도'],['아침에 늦음','지도']].map(([text,kind],i)=>({id:'p'+(i+1),text,kind,t:0}))});
 const S={handle:null,outer:null,lastText:null,dek:null,book:null,ver:0,dirty:false,saving:null,again:false,fail:null,sealed:null,info:null,used:Date.now(),locking:null,stale:false};
-const fit=b=>{for(const k of LISTS)if(!Array.isArray(b[k]))b[k]=[];b.info=b.info||{};for(const r of[...b.recs,...b.prep])if(r&&!isDay(r.date))r.date=mend(r.date||'?',r.at||r.t||1);for(const r of b.todos)if(r?.due&&!isDay(r.due))r.due=mend(r.due,r.at||r.t);for(const v of b.vac?.list||[]){v.from=mend(v.from);v.to=mend(v.to)}if(b.week&&!isDay(b.week.start))delete b.week;return b};
+// 깨졌거나 남이 이상하게 만든 파일을 합쳐도 기록장이 다시 열리게, 앱이 쓰는 칸의 꼴만 맞춘다. 모르는 칸은 그대로 둔다
+const str=v=>typeof v==='string'?v:v==null?'':typeof v==='object'?JSON.stringify(v):String(v),num=v=>Number.isFinite(+v)?+v:0,dayOf=(s,at)=>{s=mend(str(s)||'?',num(at)||1);return isDay(s)?s:'1970-01-01'};
+const TEXTS={kids:['name'],recs:['text'],todos:['text'],phrases:['text'],words:['text'],slots:['date','time'],prep:['text']};
+function fit(b){if(!plain(b))throw new Error('기록장의 꼴이 아님');for(const k of LISTS){b[k]=(Array.isArray(b[k])?b[k]:[]).filter(plain);
+    for(const x of b[k]){if(typeof x.id!=='string')x.id=x.id==null?'?'+JSON.stringify(x).slice(0,300):str(x.id);for(const c of TEXTS[k])if(typeof x[c]!=='string')x[c]=str(x[c]);for(const c of['nick','birth','kind','how','kid','to'])if(x[c]!=null&&typeof x[c]!=='string')x[c]=str(x[c]);
+      for(const c of['t','at','del','gone','done'])if(x[c]!=null&&typeof x[c]!=='number'&&typeof x[c]!=='boolean')x[c]=num(x[c]);if(x.h!=null&&!Array.isArray(x.h))delete x.h;if(x.was!=null)x.was=Array.isArray(x.was)?x.was.map(str):[str(x.was)];if(x.ft!=null&&!plain(x.ft))delete x.ft;
+      if(k==='kids'&&(x.no==null||typeof x.no==='object'))x.no=0;if(k==='recs'||k==='phrases')x.kind=x.kind||'관찰';if(k==='recs'||k==='todos')x.kids=(Array.isArray(x.kids)?x.kids:typeof x.kids==='string'?[x.kids]:[]).map(str)}}
+  for(const k of['info','copy','seats','week','vac'])if(b[k]!=null&&!plain(b[k]))delete b[k];b.info=b.info||{};for(const k of['year','school','klass'])if(b.info[k]!=null&&typeof b.info[k]==='object')b.info[k]=str(b.info[k]);for(const k of['school','klass'])if(typeof b.info[k]==='number')b.info[k]=str(b.info[k]);
+  for(const r of[...b.recs,...b.prep])if(!isDay(r.date))r.date=dayOf(r.date,r.at||r.t);for(const r of b.todos)if(!isDay(r.due))r.due=dayOf(r.due,r.at||r.t);
+  if(b.vac){b.vac.list=(Array.isArray(b.vac.list)?b.vac.list:[]).filter(plain);for(const v of b.vac.list){v.name=str(v.name);v.from=mend(str(v.from));v.to=mend(str(v.to))}}
+  const w=b.week,hour=s=>/^\d\d:\d\d/.test(str(s));if(w&&!(isDay(w.start)&&hour(w.from)&&hour(w.to)&&+w.mins>=1))delete b.week;
+  const s=b.seats;if(s){for(const k of['rows','cols'])if(s[k]!=null&&!(Number.isInteger(+s[k])&&+s[k]>0&&+s[k]<=50))delete s[k];if(!plain(s.at))s.at={};for(const i of Object.keys(s.at))if(!/^\d{1,3},\d{1,3}$/.test(s.at[i]))delete s.at[i]}return b}
 let FINDER=null;const finder=()=>FINDER||(FINDER=makeFinder(S.book));
 const alive=x=>!x.del;
 const kids=()=>S.book.kids.filter(k=>!k.to&&!k.gone).sort((a,b)=>a.no-b.no||(a.name<b.name?-1:1));
@@ -399,7 +410,7 @@ function dedupe(){const have=new Map;let same=0;for(const r of recs().filter(r=>
 /* ───────── 7. 저장 ───────── */
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 class Stop extends Error{} // 다시 해 봐도 소용없는 까닭
-const parse=t=>{let o;try{o=JSON.parse(t)}catch{return null}return o&&o.app==='sangdam'&&o.data&&o.pw&&o.rk?o:null};
+const parse=t=>{let o;try{o=JSON.parse(t)}catch{return null}const ok=w=>w&&w.iter>0&&w.iter<=5e6;return o&&o.app==='sangdam'&&o.data&&ok(o.pw)&&ok(o.rk)?o:null};
 async function readFile(hd){const f=await hd.getFile();return f.text()}
 async function writeFile(hd,text){const w=await hd.createWritable();try{await w.write(text);await w.close()}catch(e){try{await w.abort()}catch{}throw e}}
 function save(){if(T||!S.book||!S.dek)return Promise.resolve(false);if(S.saving){S.again=true;return S.saving}
@@ -767,7 +778,7 @@ VIEWS['물어보기']=()=>{const out=[top_('이름 지우고 물어보기')];if(
 const ROLE={date:'날짜',no:'번호',name:'이름',kind:'종류',text:'내용',priv:'나만 보기',nick:'별명',birth:'생일'},SROLE={date:'날짜',no:'번호',name:'이름',q:'질문'};
 function parseTable(t){t=t.replace(/^﻿/,'').replace(/\r\n?/g,'\n').replace(/\n+$/,'');const tab=t.includes('\t');if(!tab&&!t.includes(',')&&t.split('\n').filter(x=>x.trim()).every(l=>/^\s*\d{1,2}[.)번]?\s+\S/.test(l)))return t.split('\n').map(l=>l.trim().replace(/^(\d+)[.)번]/,'$1').replace(/(\d{1,2}월)\s+(?=\d{1,2}일)/g,'$1').split(/\s+/));
   const sep=tab?'\t':',',n=t.length,rows=[];let row=[],i=0;for(;;){let v=null;if(t[i]==='"'){let j=i+1,b='',ok=false;while(j<n){if(t[j]==='"'){if(t[j+1]==='"'){b+='"';j+=2;continue}ok=true;break}b+=t[j++]}const x=t[j+1];if(ok&&(x===undefined||x===sep||x==='\n')&&(!tab||/[\n\t"]/.test(b))){v=b;i=j+1}}
-    if(v===null){let j=i;while(j<n&&t[j]!==sep&&t[j]!=='\n')j++;v=t.slice(i,j);i=j}row.push(v.trim().replace(/^'(?=[=+\-@])/,''));if(i>=n){rows.push(row);break}if(t[i]==='\n'){rows.push(row);row=[]}i++}return rows}
+    if(v===null){let j=i;while(j<n&&t[j]!==sep&&t[j]!=='\n')j++;v=t.slice(i,j);i=j}row.push(v.trim().replace(/^'(?=\s*[=+\-@＝＋－＠])/,''));if(i>=n){rows.push(row);break}if(t[i]==='\n'){rows.push(row);row=[]}i++}return rows}
 function roleOf(c){const s=tight(c).replace(/[()\[\]*:.]/g,'').toLowerCase();if(!s||s.length>14||/전화|연락처|보호자|부모|주소|이메일|성별/.test(s))return'';if(/생일|생년/.test(s))return'birth';if(/(날짜|일자|일시|date|^날|작성일|상담일|관찰일|기록일)$/.test(s))return'date';if(/(번호|학번|^번|^no)$/.test(s))return'no';if(/별명|별칭|애칭/.test(s))return'nick';if(/(이름|성명|학생명|아동명|^학생|^아이|^아동|^name)$/.test(s))return'name';if(/^(상담|기록|관찰|지도)?(종류|구분|분류|유형|영역|갈래)/.test(s))return'kind';if(/나만|비공개|비밀/.test(s))return'priv';if(/내용|기록|메모|비고|특이사항|관찰|상담|한일/.test(s))return'text';return''}
 function parseDate(s){s=flat(s);if(!s)return'';let m;if(m=s.match(/^(\d{4})\s?[.\-\/년]\s?(\d{1,2})\s?[.\-\/월]\s?(\d{1,2})/))return okDate(+m[1],+m[2],+m[3]);if(m=s.match(/^(\d{1,2})[.\-\/](\d{1,2})[.\-\/](\d{4})/))return okDate(+m[3],+m[1],+m[2]);if(m=s.match(/^(\d{4})(\d{2})(\d{2})$/))return okDate(+m[1],+m[2],+m[3]);if((m=s.match(/^(\d{2})\s?[.\-\/년]\s?(\d{1,2})\s?[.\-\/월]\s?(\d{1,2})/))&&+m[1]>12)return okDate(2000+ +m[1],+m[2],+m[3]);
   if(m=s.match(/^(\d{1,2})\s?[.\-\/월]\s?(\d{1,2})/)){const y=+S.book.info.year||schoolYear();return okDate(+m[1]>=3?y:y+1,+m[1],+m[2])}if(/^\d{5}(\.\d+)?$/.test(s)&&+s>36526&&+s<73050)return iso(new Date(1899,11,30+Math.floor(+s),12));return''}
@@ -843,7 +854,7 @@ let withMine=false; // 표로 꺼낼 때 ‘나만 보기’도 넣을지. 앱�
 const table6=()=>{const l=recs().sort(byDate),on=l.filter(r=>withMine||!r.priv),mine=l.filter(r=>r.priv).length;return{rows:[['날짜','번호','이름','종류','내용','나만 보기'],...on.flatMap(r=>r.kids.map(i=>[r.date,String(kid(i).no),kid(i).name,r.kind,r.text,r.priv?'O':'']))],
   note:`기록 ${on.length}줄을 담았어요.`+(!mine?'':withMine?` ‘나만 보기’ ${mine}줄도 들어 있어요.`:` ‘나만 보기’ ${mine}줄은 뺐어요.`)}};
 // 엑셀이 글을 셈으로 알고 돌리지 않게 앞에 작은따옴표를 붙인다
-const calm=s=>/^[=+\-@\t]/.test(s)?"'"+s:s,cell=(s,f)=>{s=calm(s);return f?`"${s.replace(/"/g,'""')}"`:/[\n\t"]/.test(s)?`"${s.replace(/"/g,'""')}"`:s};
+const calm=s=>/^\s*[=+\-@＝＋－＠]|^[\t\r]/.test(s)?"'"+s:s,cell=(s,f)=>{s=calm(s);return f?`"${s.replace(/"/g,'""')}"`:/[\n\t"]/.test(s)?`"${s.replace(/"/g,'""')}"`:s};
 async function saveCsv(){if(T)return;try{const t=table6(),hd=await showSaveFilePicker({suggestedName:`상담 기록 ${today()}.csv`,types:[{description:'엑셀에서 여는 표',accept:{'text/csv':['.csv']}}]});await writeFile(hd,'﻿'+t.rows.map(r=>r.map(c=>cell(c,1)).join(',')).join('\r\n'));toast('CSV 파일로 저장했어요. '+t.note+' 이 파일은 잠기지 않아요.')}catch(e){if(!quit(e))tell('저장하지 못했어요','그 파일이 엑셀에서 열려 있으면 닫고 다시 해 주세요.')}}
 async function makeCopy(){if(T){T.copy=true;render();return}try{const hd=await showSaveFilePicker({suggestedName:`상담 기록 복사본 ${today()}.sangdam`,types:TYPES});await save();if(await hd.isSameEntry(S.handle)){const t=await pack();await writeFile(hd,t);S.lastText=t;S.dirty=false;S.fail=null;setSaved();tell('지금 쓰는 파일이에요','복사본은 다른 자리에, 다른 이름으로 남겨 주세요.');return}
     const t={...S.book,copy:{...(S.book.copy||{}),t:Date.now()}};await writeFile(hd,await pack(t));put('copy',{});render();toast('복사본을 남겼어요. 집에서 썼으면 정리의 ‘집에서 쓴 것 합치기’를 누르세요.')}catch(e){if(!quit(e))tell('복사본을 남기지 못했어요','다른 자리를 골라 다시 해 주세요.')}}
