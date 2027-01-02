@@ -342,10 +342,14 @@ function 묶음만들기(것들) {
   // 512바이트 칸으로 된 묶음 파일. 차례: 머리, 칸 지도, 이름표, 내용
   const 칸수 = 것들.map(([, u]) => Math.ceil(u.length / 512)),
     몸칸 = 칸수.reduce((a, b) => a + b, 0);
-  let 지도칸 = 1;
-  while (지도칸 * 128 < 지도칸 + 1 + 몸칸) 지도칸++;
-  if (지도칸 > 109) throw new Error("너무 큼");
-  const o = new Uint8Array(512 * (1 + 지도칸 + 1 + 몸칸)),
+  let 지도칸 = 1,
+    윗칸 = 0;
+  while (지도칸 * 128 < 윗칸 + 지도칸 + 1 + 몸칸) {
+    지도칸++;
+    윗칸 = Math.ceil(Math.max(0, 지도칸 - 109) / 127);
+  }
+  const 앞칸 = 지도칸 + 윗칸,
+    o = new Uint8Array(512 * (1 + 앞칸 + 1 + 몸칸)),
     d = new DataView(o.buffer),
     끝 = 0xfffffffe,
     빔 = 0xffffffff;
@@ -356,17 +360,27 @@ function 묶음만들기(것들) {
   d.setUint16(30, 9, true);
   d.setUint16(32, 6, true);
   d.setUint32(44, 지도칸, true);
-  d.setUint32(48, 지도칸, true);
+  d.setUint32(48, 앞칸, true);
   d.setUint32(56, 4096, true);
   d.setUint32(60, 끝, true);
-  d.setUint32(68, 끝, true);
+  d.setUint32(68, 윗칸 ? 지도칸 : 끝, true);
+  d.setUint32(72, 윗칸, true);
   for (let q = 0; q < 109; q++) d.setUint32(76 + q * 4, q < 지도칸 ? q : 빔, true);
   const 지 = (n, v) => d.setUint32(512 + n * 4, v, true);
   for (let q = 0; q < 지도칸 * 128; q++) 지(q, 빔);
   for (let q = 0; q < 지도칸; q++) 지(q, 0xfffffffd);
-  지(지도칸, 끝);
-  let 칸 = 지도칸 + 1;
-  const 이름 = 512 * (1 + 지도칸),
+  for (let w = 0; w < 윗칸; w++) {
+    지(지도칸 + w, 0xfffffffc);
+    const p = 512 * (1 + 지도칸 + w);
+    for (let q = 0; q < 127; q++) {
+      const n = 109 + w * 127 + q;
+      d.setUint32(p + q * 4, n < 지도칸 ? n : 빔, true);
+    }
+    d.setUint32(p + 508, w + 1 < 윗칸 ? 지도칸 + w + 1 : 끝, true);
+  }
+  지(앞칸, 끝);
+  let 칸 = 앞칸 + 1;
+  const 이름 = 512 * (1 + 앞칸),
     적 = (q, 글, 종류, 첫, 크기, 오른, 아래) => {
       const p = 이름 + q * 128;
       [...글].forEach((c, k) => d.setUint16(p + k * 2, c.charCodeAt(0), true));
